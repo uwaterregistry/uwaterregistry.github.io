@@ -75,12 +75,12 @@ def news():
             for child in list(entry):
                 tag=child.tag.split("}")[-1]
                 if tag=="link":
-                    href=child.attrib.get("href")
+                    href=child.attrib.get("href") or "".join(child.itertext()).strip()
                     if href and child.attrib.get("rel","alternate")=="alternate":vals["url"]=href
-                elif tag in ("title","published","updated","summary","content"):vals[tag]="".join(child.itertext())
-            title=txt(vals.get("title",""));desc=txt(vals.get("summary") or vals.get("content") or "")
+                elif tag in ("title","published","updated","summary","content","pubDate","description"):vals[tag]="".join(child.itertext())
+            title=txt(vals.get("title",""));desc=txt(vals.get("summary") or vals.get("description") or vals.get("content") or "")
             if len(desc)>360:desc=desc[:357].rsplit(" ",1)[0]+"..."
-            url=vals.get("url","");date=vals.get("published") or vals.get("updated") or ""
+            url=vals.get("url","");date=vals.get("published") or vals.get("updated") or vals.get("pubDate") or ""
             if title and url:add({"title":title,"url":url,"source":"Universal Water Registry (Medium)","date":date,"stream":"uwr","category":category(title,desc),"description":desc})
     except Exception as e:print("WARN UWR Medium feed",repr(e))
     try:
