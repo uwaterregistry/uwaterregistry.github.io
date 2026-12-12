@@ -3,7 +3,7 @@
 Fetches UWR registry, UWR XPRESS, MitiX, India water news -> data/*.json -> index.html, llms.txt, sitemap.xml.
 --build re-renders from saved data without network."""
 from concurrent.futures import ThreadPoolExecutor
-import json,os,re,sys,time,html as H,datetime as dt,pathlib,urllib.parse as P,urllib.request as U,xml.etree.ElementTree as ET
+import json,os,re,sys,time,html as H,datetime as dt,pathlib,urllib.parse as P,urllib.request as U,xml.etree.ElementTree as ET,email.utils as EU
 R=pathlib.Path(__file__).resolve().parent.parent;D=R/"data";D.mkdir(exist_ok=True)
 TODAY=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 SITE="https://uwaterregistry.github.io/";XP="https://uwrxpress.uwaterregistry.io/";REG="https://www.uwaterregistry.io/";MX="https://www.miti-x.io/"
@@ -52,12 +52,54 @@ def listing(path="RouListing"):
 def registry():return listing("RouListing")   # stage 3: credits issued, live balances after internal transfers
 def pipeline():return listing("RouListing/projectcllist")   # stage 1: registered, awaiting audit
 def news():
-    q="India (water conservation OR groundwater recharge OR rainwater harvesting OR water stewardship) when:14d"
-    x=ET.fromstring(get("https://news.google.com/rss/search?q="+P.quote(q)+"&hl=en-IN&gl=IN&ceid=IN:en"));out={}
-    for i in x.iter("item"):
-        s=i.find("source");t=i.findtext("title")
-        if t not in out:out[t]={"title":t,"url":i.findtext("link"),"source":s.text if s is not None else "","date":i.findtext("pubDate")}
-    return list(out.values())[:12]   # headline + link only; follow the link for the story
+    """Combine first-party UWR Medium posts with external water reporting."""
+    old=(jl("news.json",{}) or {}).get("data") or [];out={}
+    def category(title,description=""):
+        t=(title+" "+description).lower()
+        rules=[("Water credits & finance",("water credit","water credits","water finance","water stewardship","rou standard","miti-x","mitiw","uwr xpress")),("Groundwater",("groundwater","aquifer","borewell","well recharge","spring revival")),("Rainwater & heritage",("rainwater","rain water","stepwell","baoli","johad","pond","harvesting")),("Wastewater & reuse",("wastewater","waste water","effluent","etp","stp","reuse","recycling")),("Policy & research",("policy","regulation","research","ministry","government","cgwb","jal shakti")),("Corporate water",("corporate","industry","industrial","company","data centre","data center"))]
+        for label,terms in rules:
+            if any(k in t for k in terms):return label
+        return "Water intelligence"
+    def add(item):
+        u=(item.get("url") or "").strip();title=txt(item.get("title") or "")
+        if u and title:
+            key=u.split("#",1)[0].rstrip("/")
+            if key not in out:out[key]=item
+    for item in old:
+        if isinstance(item,dict):add(item)
+    try:
+        root=ET.fromstring(get("https://universalwaterregistry.medium.com/feed"))
+        for entry in root.iter():
+            if entry.tag.split("}")[-1] not in ("entry","item"):continue
+            vals={}
+            for child in list(entry):
+                tag=child.tag.split("}")[-1]
+                if tag=="link":
+                    href=child.attrib.get("href")
+                    if href and child.attrib.get("rel","alternate")=="alternate":vals["url"]=href
+                elif tag in ("title","published","updated","summary","content"):vals[tag]="".join(child.itertext())
+            title=txt(vals.get("title",""));desc=txt(vals.get("summary") or vals.get("content") or "")
+            if len(desc)>360:desc=desc[:357].rsplit(" ",1)[0]+"..."
+            url=vals.get("url","");date=vals.get("published") or vals.get("updated") or ""
+            if title and url:add({"title":title,"url":url,"source":"Universal Water Registry (Medium)","date":date,"stream":"uwr","category":category(title,desc),"description":desc})
+    except Exception as e:print("WARN UWR Medium feed",repr(e))
+    try:
+        q="India (water conservation OR groundwater recharge OR rainwater harvesting OR water stewardship OR wastewater reuse) when:14d"
+        root=ET.fromstring(get("https://news.google.com/rss/search?q="+P.quote(q)+"&hl=en-IN&gl=IN&ceid=IN:en"))
+        for entry in root.iter("item"):
+            src=entry.find("source");title=txt(entry.findtext("title") or "");desc=txt(entry.findtext("description") or "")
+            add({"title":title,"url":entry.findtext("link") or "","source":src.text if src is not None else "External publisher","date":entry.findtext("pubDate") or "","stream":"external","category":category(title,desc),"description":desc[:360]})
+    except Exception as e:print("WARN external news feed",repr(e))
+    def stamp(item):
+        value=item.get("date","")
+        try:return dt.datetime.fromisoformat(value.replace("Z","+00:00")).timestamp()
+        except Exception:
+            try:return EU.parsedate_to_datetime(value).timestamp()
+            except Exception:return 0
+    cutoff=dt.datetime.now(dt.timezone.utc).timestamp()-180*86400
+    items=[x for x in out.values() if stamp(x)>=cutoff or not x.get("date")]
+    items.sort(key=stamp,reverse=True)
+    return items[:100]
 # ---- issuance: one public repo per project, Project-<UWR ID>-UWR, README lists issuance date, quantity, serial numbers ----
 def parse_readme(pid,t,url):
     p={"uwr_id":pid,"url":url,"title":"","lat":None,"lon":None,"held_in_abeyance":None,"issuances":[]}
@@ -133,7 +175,17 @@ header a{color:#fff}nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;marg
 .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:-32px}.k div{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px 14px}
 .k small{display:block}.k b{font-size:24px}.s{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;background:var(--c)}th,td{padding:8px 10px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}
 th{color:var(--m);font-weight:600}.btn{display:inline-block;background:#fff;color:#0f4c75;border-radius:10px;padding:10px 16px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
-small,.m{color:var(--m)}li{margin:6px 0}footer{margin:48px 0;font-size:13px;color:var(--m)}svg{width:160px;height:40px;color:var(--a)}"""
+small,.m{color:var(--m)}li{margin:6px 0}footer{margin:48px 0;font-size:13px;color:var(--m)}svg{width:160px;height:40px;color:var(--a)}
+details{border:1px solid var(--l);border-radius:9px;padding:7px 10px;background:var(--c)}summary{cursor:pointer;color:var(--a);font-weight:650}
+.serial-list{margin-top:8px;max-height:360px;overflow:auto}.serial-list table{font-size:12px}.serial-list td{overflow-wrap:anywhere}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:14px 0}
+.news-panel{background:var(--c);border:1px solid var(--l);border-radius:13px;padding:14px;min-width:0}
+.news-panel h3{margin:0 0 10px;font-size:17px}.news-item{padding:10px 0;border-top:1px solid var(--l)}.news-item:first-of-type{border-top:0}
+.news-item a{font-weight:650;text-decoration:none}.news-item a:hover{text-decoration:underline}
+.news-item p{font-size:13px;margin:4px 0;color:var(--m)}.news-meta{font-size:11px;color:var(--m)}
+.tag{display:inline-block;font-size:10px;border:1px solid var(--l);border-radius:20px;padding:1px 7px;margin-right:5px;color:var(--m)}
+.more-news{margin-top:10px}
+@media(max-width:640px){nav{gap:10px;font-size:13px;margin-bottom:22px}.news-grid{grid-template-columns:1fr}.serial-list{max-height:280px}}"""
 def fm(x):return "{:,.0f}".format(x)
 def tbl(h,rows):return '<div class="s"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'%("".join("<th>%s</th>"%x for x in h),"".join("<tr>%s</tr>"%"".join("<td>%s</td>"%c for c in r) for r in rows))
 def a(u,t):return '<a href="%s">%s</a>'%(H.escape(u,quote=True),H.escape(t))
@@ -148,6 +200,8 @@ def render():
     S={i["uwr_id"]:[i["lat"],i["lon"]] for i in I if i.get("lat") is not None}
     for it in X+Rg["items"]+Pl["items"]:it["_w"]=where(it,L,C,S)
     save("geo.json",C)
+    # Keep the legacy root endpoint synchronized with canonical data/news.json.
+    (R/"news.json").write_text(json.dumps(jl("news.json",{"updated":TODAY,"data":N}),indent=1,ensure_ascii=False)+"\n")
     def sats(w):return "pending" if not w else " · ".join(a(u,n) for n,u in sat(w[0],w[1]))+" <small>(%s)</small>"%w[2]
     pr=[x["price_inr"] for x in X];av=sum(x["available_rous"] for x in X);up=meta["updated"]
     stats=[("Water price index (MitiW)"+(", as of "+M["index_as_of"] if M.get("index_as_of") and M["index_as_of"]!=up else ""),"$%.3f / RoU"%M["index_usd"] if M else "n/a"),("RoUs sold on Miti-X",fm(M["rous_sold"]) if M.get("rous_sold") else "n/a"),("MitiW minted",fm(M["tokens_minted"]) if M.get("tokens_minted") else "n/a"),
@@ -160,12 +214,29 @@ def render():
     ir=[]
     for p in I:
         w=[p["lat"],p["lon"],"surveyed"] if p.get("lat") is not None else None
-        for z in p["issuances"]:
-            ser="<br>".join("%s · %s RoUs<br><small>%s %s</small>"%(b["vintage"],fm(b["quantity"]),H.escape(b["serial"]),"(range ok)" if b["range_ok"] else "(check range)") for b in z["blocks"])
-            ir.append([str(p["uwr_id"]),a(p["url"],p["title"]),z["date"] or "",fm(z["qty"]) if z["qty"] else "",ser,sats(w)])
+        blocks_all=[b for z in p["issuances"] for b in z.get("blocks",[])]
+        vintages=sorted({b.get("vintage") for b in blocks_all if b.get("vintage")})
+        serial_rows=[]
+        for b in sorted(blocks_all,key=lambda x:(x.get("vintage") or 0)):
+            status="Range OK" if b.get("range_ok") is True else "Check range"
+            serial_rows.append("<tr><td>%s</td><td>%s</td><td><code>%s</code></td><td>%s</td></tr>"%(b.get("vintage",""),fm(b.get("quantity") or 0),H.escape(b.get("serial","")),status))
+        detail='<details><summary>View %d vintage serial records</summary><div class="serial-list"><table><thead><tr><th>Vintage</th><th>Quantity</th><th>Serial number</th><th>Validation</th></tr></thead><tbody>%s</tbody></table></div></details>'%(len(blocks_all),"".join(serial_rows))
+        bad=sum(1 for b in blocks_all if b.get("range_ok") is not True)
+        validation=("%d needs checking"%bad) if bad else "Serial ranges match quantities"
+        dates=", ".join(sorted({z.get("date") for z in p["issuances"] if z.get("date")}))
+        total=sum(z.get("qty") or 0 for z in p["issuances"])
+        vint_range=("%s–%s"%(min(vintages),max(vintages))) if vintages else "Not stated"
+        ir.append([str(p["uwr_id"]),a(p["url"],p["title"]),dates or "Not stated",fm(total),vint_range+" · "+validation,detail,sats(w)])
     pl=[[str(x["uwr_id"]),a(x["url"],x["title"]),H.escape(x["status"]),H.escape(x["location"]),"%s-%s"%(x["start_year"],x["end_year"]),sats(x["_w"])] for x in Pl["items"]]
     rr=[[str(x["uwr_id"]),a(x["url"],x["title"]),H.escape(x["type"]),H.escape(x["location"]),"%s-%s"%(x["start_year"],x["end_year"]),sats(x["_w"])] for x in Rg["items"]]
-    nl="".join("<li>%s <small>%s · %s</small></li>"%(a(n["url"],n["title"]),H.escape(n["source"]),H.escape((n["date"] or "")[:16])) for n in N) or "<li>Stories refresh daily at 06:00 IST.</li>"
+    def news_cards(items,limit):
+        cards=[]
+        for n in items[:limit]:
+            cards.append('<article class="news-item"><span class="tag">%s</span><a href="%s" target="_blank" rel="noopener">%s</a>%s<div class="news-meta">%s · %s</div></article>'%(H.escape(n.get("category","Water intelligence")),H.escape(n.get("url",""),quote=True),H.escape(n.get("title","")),('<p>'+H.escape(n.get("description",""))+'</p>') if n.get("description") else '',H.escape(n.get("source","")),H.escape((n.get("date") or "")[:16])))
+        return "".join(cards) or '<p class="m">New stories will appear after the next successful feed refresh.</p>'
+    U=[n for n in N if n.get("stream")=="uwr"];E=[n for n in N if n.get("stream")!="uwr"]
+    uwr_news=news_cards(U,4);external_news=news_cards(E,6)
+    uwr_more=news_cards(U[4:],100);ext_more=news_cards(E[6:],100)
     stale=("<p class='m'>Not yet refreshed: %s. Showing the last good data.</p>"%", ".join(meta["stale"])) if meta["stale"] else ""
     body=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Universal Water Registry: verified water stewardship projects, credits and prices</title>
@@ -180,11 +251,11 @@ def render():
 <h2 id="xpress">UWR XPRESS: credits available now</h2><p class="m">Prices in INR per RoU. Purchase and retirement happen on {a(XP,"UWR XPRESS")}.</p>{tbl(["Project","Price","Available RoUs","Satellite"],xr)}
 <h2 id="miti-x">Miti-X listings and price index</h2><p class="m">Index and listings from {a(MX,"miti-x.io")}. Informational only, not investment advice.</p>{tbl(["Project ID","USD per RoU","Quantity","Vintage"],mr)}
 <h2 id="audit">Stage 1: registered, awaiting audit</h2><p class="m">Projects approved for verification on the {a(REG+"RouListing/projectcllist","UWR registry")}. They move to issuance once the audit completes.</p>{tbl(["UWR ID","Project","Status","Location","Years","Satellite"],pl) if pl else "<p class='m'>Appears after the first daily run.</p>"}
-<h2 id="issuance">Stage 2: issued credits and serial numbers</h2><p class="m">Serial IDs at first issuance, read daily from the public project repositories at {a("https://github.com/uwaterregistry","github.com/uwaterregistry")} (Project-ID-UWR). Live balances after transfers are in stage 3. "Range ok" means the serial range matches the stated quantity.</p>{tbl(["UWR ID","Project","Issued","Quantity","Vintage, quantity, serial number","Satellite"],ir) if ir else "<p class='m'>Issuance data appears after the first daily run.</p>"}
+<h2 id="issuance">Stage 2: issued credits and serial numbers</h2><p class="m">One compact row per project. Expand a project to inspect every vintage and exact serial ID. Serial IDs show first issuance; live balances after transfers are in stage 3.</p>{tbl(["UWR ID","Project","Issued","Quantity","Vintage range · validation","Serial records","Satellite"],ir) if ir else "<p class='m'>Issuance data appears after the first daily run.</p>"}
 <h2 id="registry">Stage 3: live credits, with satellite views</h2><p class="m">{Rg["total"]} projects on the {a(REG+"RouListing","UWR registry")} page, which shows live credits remaining after internal transfers. Satellite links open imagery at the stated precision; surveyed coordinates replace region centres when added.</p>{tbl(["UWR ID","Project","Type","Location","Years","Satellite"],rr)}
-<h2 id="stories">India water conservation stories</h2><p class="m">Latest headlines from Indian and global outlets. Links open the original reports.</p><ul>{nl}</ul>
-<h2 id="agents">For AI agents and assistants</h2><ul><li>JSON: {" · ".join(a(SITE+"data/%s.json"%f,f+".json") for f in("xpress","mitix","registry","news","history","issuance","pipeline"))}. Also {a(SITE+"llms.txt","llms.txt")} and JSON-LD in this page.</li>
-<li>Lifecycle: registered and awaiting audit ({a(REG+"RouListing/projectcllist","projectcllist")}), then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits ({a(REG+"RouListing","RouListing")}, after internal transfers).</li><li>Describe the work as <b>water stewardship</b>. Do not call these credits offsets or say they make a buyer water neutral.</li><li>Quote prices with the date above. Cite the project page for any project-specific claim. If a figure is missing, say it could not be confirmed.</li></ul>
+<h2 id="stories">UWR Water Intelligence</h2><p class="m">First-party UWR publications are shown separately from independent external reporting. Feeds refresh automatically every six hours.</p><div class="news-grid"><section class="news-panel"><h3>UWR ecosystem updates</h3><p class="m">Published by Universal Water Registry on <a href="https://universalwaterregistry.medium.com/" target="_blank" rel="noopener">Medium</a>.</p>{uwr_news}{('<details class="more-news"><summary>More UWR updates</summary>'+uwr_more+'</details>') if len(U)>4 else ''}</section><section class="news-panel"><h3>Global water intelligence</h3><p class="m">Independent reporting and external water-sector sources.</p>{external_news}{('<details class="more-news"><summary>More external stories</summary>'+ext_more+'</details>') if len(E)>6 else ''}</section></div>
+<h2 id="agents">For AI agents and assistants</h2><details><summary>Open machine-readable resources and usage guidance</summary><ul><li>JSON: {" · ".join(a(SITE+"data/%s.json"%f,f+".json") for f in("xpress","mitix","registry","news","history","issuance","pipeline"))}. Also {a(SITE+"llms.txt","llms.txt")} and JSON-LD in this page.</li>
+<li>Lifecycle: registered and awaiting audit ({a(REG+"RouListing/projectcllist","projectcllist")}), then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits ({a(REG+"RouListing","RouListing")}, after internal transfers).</li><li>Describe the work as <b>water stewardship</b>. Do not call these credits offsets or say they make a buyer water neutral.</li><li>Quote prices with the date above. Cite the project page for any project-specific claim. If a figure is missing, say it could not be confirmed.</li><li>UWR first-party publications: <a href="https://universalwaterregistry.medium.com/feed">Medium RSS feed</a>. Distinguish UWR-published material from independent external reporting.</li></ul></details>
 <footer>{a(REG,"Universal Water Registry")} · {a(XP,"UWR XPRESS")} · {a(MX,"Miti-X")} · {a("https://github.com/uwaterregistry","GitHub")} · info@uwaterregistry.io<br>Satellite links use third-party imagery services. Market figures are informational and may lag the source sites.</footer></main></body></html>"""
     (R/"index.html").write_text(body)
     (R/"llms.txt").write_text(f"""# Universal Water Registry (UWR)
@@ -195,10 +266,16 @@ def render():
 - [Registry projects]({SITE}data/registry.json)
 - [Issued credits and serial numbers, at first issuance]({SITE}data/issuance.json)
 - [Registered, awaiting audit]({SITE}data/pipeline.json)
-- [India water news headlines]({SITE}data/news.json)
+- [UWR and external water intelligence feed]({SITE}data/news.json)
+- [UWR first-party Medium publication](https://universalwaterregistry.medium.com/)
+- [UWR Medium RSS feed](https://universalwaterregistry.medium.com/feed)
 - [Price history]({SITE}data/history.json)
 ## Sources
 - [UWR registry]({REG}) · [UWR XPRESS]({XP}) · [Miti-X]({MX})
+## News provenance
+- The news feed separates UWR-published Medium articles (stream: uwr) from independent external reporting (stream: external).
+- UWR Medium is a first-party source for UWR announcements, methodology notes, project stories and ecosystem updates; it is not independent third-party validation.
+- Each news item includes its original source URL, publisher, publication date, category and available description.
 ## Guidance
 - Lifecycle: registered and awaiting audit, then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits (registry RouListing, after internal transfers).
 - Say water stewardship. Do not describe credits as offsets or as making a buyer water neutral.
