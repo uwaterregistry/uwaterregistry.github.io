@@ -118,11 +118,22 @@ def parse_readme(pid,t,url):
             if len(d)>=2:p["lat"],p["lon"]=float(d[0]),float(d[1])
     ab=re.search(r"([\d,]+) net RoUs held in abeyance",t);p["held_in_abeyance"]=int(num(ab[1])) if ab else None
     for ch in t.split("ISSUANCE DATE:")[1:]:
-        d=re.match(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})",ch);q=re.search(r"QTY:\s*([\d,]+)",ch);bl=[]
+        d=re.match(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})",ch);q=re.search(r"QTY:\s*([\d,]+)",ch);bl=[];has_non_rou=False
         for sn,v,n in re.findall(r"Serial Number:\s*(\S+)\s+Vintage Year:\s*(\d{4})\s+Quantity:\s*([\d,]+)",ch):
-            m=re.match(r"\d+-(\d+)-(\d+)-UWR-RoU-[A-Z]{2}-(\d+)-",sn);n=int(num(n))
-            bl.append({"serial":sn,"vintage":int(v),"quantity":n,"range_ok":bool(m) and int(m[2])-int(m[1])+1==n and int(m[3])==pid})
-        p["issuances"].append({"date":"%s-%02d-%02d"%(d[3],int(d[2]),int(d[1])) if d else None,"qty":int(num(q[1])) if q else None,"blocks":bl})
+            m=re.match(r"\d+-(\d+)-(\d+)-UWR-RoU-[A-Z]{2}-(\d+)-",sn)
+            if not m:
+                has_non_rou=True
+                continue
+            n=int(num(n))
+            bl.append({"serial":sn,"vintage":int(v),"quantity":n,"range_ok":int(m[2])-int(m[1])+1==n and int(m[3])==pid})
+        # Count only sections containing UWR-RoU serial records. If a section mixes
+        # water and other credit types, derive its water quantity from RoU blocks;
+        # otherwise preserve the README QTY header as the issued total.
+        if not bl:
+            continue
+        rou_block_qty=sum(x["quantity"] for x in bl)
+        qty=rou_block_qty if has_non_rou else (int(num(q[1])) if q else rou_block_qty)
+        p["issuances"].append({"date":"%s-%02d-%02d"%(d[3],int(d[2]),int(d[1])) if d else None,"qty":qty,"blocks":bl})
     return p
 def issuance():
     hd={"Accept":"application/vnd.github+json"};tok=os.environ.get("GITHUB_TOKEN")
