@@ -2,12 +2,14 @@
 """UWR daily updater. python scripts/update.py [--build]
 Fetches UWR registry, UWR XPRESS, MitiX, India water news -> data/*.json -> index.html, llms.txt, sitemap.xml.
 --build re-renders from saved data without network."""
+from concurrent.futures import ThreadPoolExecutor
 import json,os,re,sys,time,html as H,datetime as dt,pathlib,urllib.parse as P,urllib.request as U,xml.etree.ElementTree as ET
 R=pathlib.Path(__file__).resolve().parent.parent;D=R/"data";D.mkdir(exist_ok=True)
 TODAY=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 SITE="https://uwaterregistry.github.io/";XP="https://uwrxpress.uwaterregistry.io/";REG="https://www.uwaterregistry.io/";MX="https://www.miti-x.io/"
 CAMPUS="https://uwaterregistry.github.io/Universal-Water-Registry-XPRESS/"
 NET=True
+LAST_INDEX=(0.057,"2026-12-11")   # last confirmed Miti-X index, used only if the live value cannot be read
 def get(u,hd=None):return U.urlopen(U.Request(u,headers={"User-Agent":"UWR-site-updater/1.0 (info@uwaterregistry.io)",**(hd or {})}),timeout=30).read().decode("utf8","replace")
 def jl(n,d=None):
     try:return json.loads((D/n).read_text())
@@ -29,8 +31,12 @@ def mitix():
     t=txt(get(MX));i=re.search(r"price index\W*(?:Live\W*)?\$\s*([\d.]+)",t,re.I)
     s=re.search(r"([\d,]+)\s*Total Water Credits ROUs sold",t,re.I);m=re.search(r"([\d,]+)\s*Total MitiW tokens minted",t,re.I)
     L=[{"project_id":int(a),"usd_per_rou":num(b),"quantity":int(num(c)),"vintage":int(d)} for a,b,c,d in re.findall(r"Project ID:\s*(\d+)\s*\$\s*([\d.]+)\s*/RoU\s*([\d,]+)\s*(\d{4})",t)]
-    assert i
-    return {"index_usd":num(i[1]),"rous_sold":int(num(s[1])) if s else None,"tokens_minted":int(num(m[1])) if m else None,"listings":L}
+    old=(jl("mitix.json",{}) or {}).get("data") or {};v=num(i[1]) if i else 0;asof=TODAY
+    if v<=0:   # the page can show a $0.000 placeholder until its script loads: never publish that
+        v,asof=(old["index_usd"],old.get("index_as_of") or LAST_INDEX[1]) if old.get("index_usd",0)>0 else LAST_INDEX
+    if not L:L=old.get("listings",[])
+    assert s or m or i
+    return {"index_usd":v,"index_as_of":asof,"rous_sold":int(num(s[1])) if s else None,"tokens_minted":int(num(m[1])) if m else None,"listings":L}
 TYPES="Ground Water Projects|ETP/STP With Gainful End Use|Groundwater Projects|Rainwater Harvesting|Water Saving Activities|Water Conservation|Desalination|Aquifer Sustainable Yield Improvement"
 def listing(path="RouListing"):
     out={};total=None
@@ -83,14 +89,19 @@ def issuance():
                 if re.match(r"Project-\d+-UWR$",x["name"]):br[x["name"]]=x["default_branch"]
             if len(r)<100:break
     except Exception as e:print("WARN repo list",repr(e))
-    if not br:
-        for x in ((jl("registry.json",{}) or {}).get("data") or {}).get("items",[]):br["Project-%d-UWR"%x["uwr_id"]]="main"
-    out=[]
-    for n,b in sorted(br.items()):
+    ids={int(re.search(r"\d+",n)[0]) for n in br}
+    for k in("registry","pipeline"):ids|={x["uwr_id"] for x in ((jl(k+".json",{}) or {}).get("data") or {}).get("items",[])}
+    ids|={x["uwr_id"] for x in ((jl("issuance.json",{}) or {}).get("data") or [])}
+    top=max(ids,default=600);ids|=set(range(max(1,top-300),top+60))   # also probe nearby project IDs directly, so the API is not a single point of failure
+    for i in ids:br.setdefault("Project-%d-UWR"%i,"main")
+    def one(nb):
+        n,b=nb
         try:t=get("https://raw.githubusercontent.com/uwaterregistry/%s/%s/README.md"%(n,b))
-        except Exception:continue
+        except Exception:return None
         p=parse_readme(int(re.search(r"\d+",n)[0]),t,"https://github.com/uwaterregistry/"+n)
-        if p["issuances"]:out.append(p)
+        return p if p["issuances"] else None
+    with ThreadPoolExecutor(8) as ex:out=[p for p in ex.map(one,sorted(br.items())) if p]
+    print("issuance: %d candidate repos, %d with issued credits"%(len(br),len(out)))
     out.sort(key=lambda p:max(s["date"] or "" for s in p["issuances"]),reverse=True)
     return out
 # ---- satellite links ----
@@ -139,7 +150,7 @@ def render():
     save("geo.json",C)
     def sats(w):return "pending" if not w else " · ".join(a(u,n) for n,u in sat(w[0],w[1]))+" <small>(%s)</small>"%w[2]
     pr=[x["price_inr"] for x in X];av=sum(x["available_rous"] for x in X);up=meta["updated"]
-    stats=[("Water price index (MitiW)","$%.3f / RoU"%M["index_usd"] if M else "n/a"),("RoUs sold on Miti-X",fm(M["rous_sold"]) if M.get("rous_sold") else "n/a"),("MitiW minted",fm(M["tokens_minted"]) if M.get("tokens_minted") else "n/a"),
+    stats=[("Water price index (MitiW)"+(", as of "+M["index_as_of"] if M.get("index_as_of") and M["index_as_of"]!=up else ""),"$%.3f / RoU"%M["index_usd"] if M else "n/a"),("RoUs sold on Miti-X",fm(M["rous_sold"]) if M.get("rous_sold") else "n/a"),("MitiW minted",fm(M["tokens_minted"]) if M.get("tokens_minted") else "n/a"),
       ("UWR XPRESS listings","%d projects"%len(X)),("RoUs available",fm(av)),("XPRESS price range","INR %s-%s"%(min(pr),max(pr)) if pr else "n/a"),("Awaiting audit",str(Pl["total"])),("Projects with issued credits",str(len(I))),("Live credits listed",str(Rg["total"])),("RoUs issued (first issuance)",fm(sum(z["qty"] or 0 for p in I for z in p["issuances"])) if I else "n/a")]
     ld={"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Universal Water Registry","url":REG,"email":"info@uwaterregistry.io","sameAs":[XP,MX,"https://github.com/uwaterregistry"]},
       {"@type":"Dataset","name":"UWR water stewardship projects and market data","description":"Verified water stewardship projects (RoU credits), UWR XPRESS listings and prices, Miti-X price index, updated daily.","url":SITE,"dateModified":up,"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":SITE+"data/%s.json"%f} for f in("xpress","mitix","registry","news","history","issuance","pipeline")]},
@@ -207,7 +218,7 @@ def main():
         save("site.json",{"updated":TODAY,"stale":stale})
         g=lambda k:(jl(k+".json",{}) or {}).get("data");X=g("xpress") or [];M=g("mitix") or {};pr=[x["price_inr"] for x in X]
         h=[x for x in jl("history.json",[]) if x["date"]!=TODAY]
-        h.append({"date":TODAY,"mitix_index":M.get("index_usd"),"rous_sold":M.get("rous_sold"),"tokens_minted":M.get("tokens_minted"),"xpress_listings":len(X),"rous_issued":sum(z["qty"] or 0 for p in (g("issuance") or []) for z in p["issuances"]),"xpress_available_rous":sum(x["available_rous"] for x in X),"xpress_min_inr":min(pr,default=None),"xpress_max_inr":max(pr,default=None)})
+        h.append({"date":TODAY,"mitix_index":M.get("index_usd") if M.get("index_as_of")==TODAY else None,"rous_sold":M.get("rous_sold"),"tokens_minted":M.get("tokens_minted"),"xpress_listings":len(X),"rous_issued":sum(z["qty"] or 0 for p in (g("issuance") or []) for z in p["issuances"]),"xpress_available_rous":sum(x["available_rous"] for x in X),"xpress_min_inr":min(pr,default=None),"xpress_max_inr":max(pr,default=None)})
         save("history.json",h[-730:])
     render()
 if __name__=="__main__":main()
