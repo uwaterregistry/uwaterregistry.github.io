@@ -1,0 +1,209 @@
+{
+ "updated": "2026-12-12",
+ "data": [
+  {
+   "uwr_id": 588,
+   "url": "https://github.com/uwaterregistry/Project-588-UWR",
+   "title": "Gainful use of industrial effluent at Shree Prakash Textiles (Gujarat) Private Limited",
+   "lat": 23.04517,
+   "lon": 72.61447,
+   "held_in_abeyance": 260351,
+   "issuances": [
+    {
+     "date": "2026-12-08",
+     "qty": 318956,
+     "blocks": [
+      {
+       "serial": "0001-000001-161465-UWR-RoU-IN-588-01012023-31122023",
+       "vintage": 2023,
+       "quantity": 161465,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-161466-318956-UWR-RoU-IN-588-01012024-31122024",
+       "vintage": 2024,
+       "quantity": 157491,
+       "range_ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uwr_id": 587,
+   "url": "https://github.com/uwaterregistry/Project-587-UWR",
+   "title": "Water Credit Project by NSL Krishnaveni Unit, Telangana, India",
+   "lat": null,
+   "lon": null,
+   "held_in_abeyance": null,
+   "issuances": [
+    {
+     "date": "2026-10-09",
+     "qty": 3706423,
+     "blocks": [
+      {
+       "serial": "0001-000001-305443-UWR-RoU-IN-587-01012014-31122014",
+       "vintage": 2014,
+       "quantity": 305443,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-305444-604202-UWR-RoU-IN-587-01012015-31122015",
+       "vintage": 2015,
+       "quantity": 298759,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-604203-846135-UWR-RoU-IN-587-01012016-31122016",
+       "vintage": 2016,
+       "quantity": 241933,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-846136-1077618-UWR-RoU-IN-587-01012017-31122017",
+       "vintage": 2017,
+       "quantity": 231483,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-1077619-1265523-UWR-RoU-IN-587-01012018-31122018",
+       "vintage": 2018,
+       "quantity": 187905,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-1265524-1446722-UWR-RoU-IN-587-01012019-31122019",
+       "vintage": 2019,
+       "quantity": 181199,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-1446723-1779349-UWR-RoU-IN-587-01012020-31122020",
+       "vintage": 2020,
+       "quantity": 332627,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-1779350-2023594-UWR-RoU-IN-587-01012021-31122021",
+       "vintage": 2021,
+       "quantity": 244245,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-2023595-2523904-UWR-RoU-IN-587-01012022-31122022",
+       "vintage": 2022,
+       "quantity": 500310,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-2523905-2879168-UWR-RoU-IN-587-01012023-31122023",
+       "vintage": 2023,
+       "quantity": 355264,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-2879169-3256044-UWR-RoU-IN-587-01012024-31122024",
+       "vintage": 2024,
+       "quantity": 376876,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-33256045-3706425-UWR-RoU-IN-587-01012025-31122025",
+       "vintage": 2025,
+       "quantity": 450381,
+       "range_ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uwr_id": 584,
+   "url": "https://github.com/uwaterregistry/Project-584-UWR",
+   "title": "Water Credit Project by NSL Tungabhadra Unit, Karnataka, India",
+   "lat": null,
+   "lon": null,
+   "held_in_abeyance": null,
+   "issuances": [
+    {
+     "date": null,
+     "qty": 1439639,
+     "blocks": [
+      {
+       "serial": "0001-000001-159512-UWR-RoU-IN-584-01012014-31122014",
+       "vintage": 2014,
+       "quantity": 159512,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-159513-317464-UWR-RoU-IN-584-01012015-31122015",
+       "vintage": 2015,
+       "quantity": 157952,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-317465-476689-UWR-RoU-IN-584-01012016-31122016",
+       "vintage": 2016,
+       "quantity": 159225,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-476690-650734-UWR-RoU-IN-584-01012017-31122017",
+       "vintage": 2017,
+       "quantity": 174045,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-650735-735593-UWR-RoU-IN-584-01012018-31122018",
+       "vintage": 2018,
+       "quantity": 84859,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-735594-763074-UWR-RoU-IN-584-01012019-31122019",
+       "vintage": 2019,
+       "quantity": 27481,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-763075-822773-UWR-RoU-IN-584-01012020-31122020",
+       "vintage": 2020,
+       "quantity": 59699,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-822774-907232-UWR-RoU-IN-584-01012021-31122021",
+       "vintage": 2021,
+       "quantity": 84459,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-907233-1013793-UWR-RoU-IN-584-01012022-31122022",
+       "vintage": 2022,
+       "quantity": 106561,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-1013794-1174769-UWR-RoU-IN-584-01012023-31122023",
+       "vintage": 2023,
+       "quantity": 160976,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-1174770-1304191-UWR-RoU-IN-584-01012024-31122024",
+       "vintage": 2024,
+       "quantity": 129422,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-1304192-1439640-UWR-RoU-IN-584-01012025-31122025",
+       "vintage": 2025,
+       "quantity": 135449,
+       "range_ok": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

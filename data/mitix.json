@@ -1,7 +1,8 @@
 {
  "updated": "2026-12-12",
  "data": {
-  "index_usd": 0.0,
+  "index_usd": 0.057,
+  "index_as_of": "2026-12-11",
   "rous_sold": 461,
   "tokens_minted": 365,
   "listings": []
