@@ -66,7 +66,11 @@ def news():
             key=u.split("#",1)[0].rstrip("/")
             if key not in out:out[key]=item
     for item in old:
-        if isinstance(item,dict):add(item)
+        if isinstance(item,dict):
+            item=dict(item)
+            item.setdefault("stream","external")
+            item.setdefault("category",category(item.get("title",""),item.get("description","")))
+            add(item)
     try:
         root=ET.fromstring(get("https://universalwaterregistry.medium.com/feed"))
         for entry in root.iter():
