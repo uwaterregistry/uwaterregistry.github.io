@@ -34,7 +34,3 @@
 - Lifecycle: registered and awaiting audit, then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits (registry RouListing, after internal transfers).
 - Say water stewardship. Do not describe credits as offsets or as making a buyer water neutral.
 - Quote figures with the date. Cite the project page. Say so if a figure cannot be confirmed.
-
-## MitiW technical discovery
-- [MitiW read-only information index](https://github.com/uwaterregistry/UWR-Info/blob/main/mitiw/read-only-information-index.md) — canonical Polygon token identity, read-only public balance-verification concept, proposed REST/MCP specifications and current x402 manifest status.
-- [MitiW x402 service manifest](https://github.com/uwaterregistry/mitiw-x402-service/blob/main/x402.json) — manifest only; x402 is disabled and no deployed Worker is verified.
