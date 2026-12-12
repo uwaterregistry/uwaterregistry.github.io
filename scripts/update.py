@@ -189,6 +189,7 @@ details{border:1px solid var(--l);border-radius:9px;padding:7px 10px;background:
 .news-item p{font-size:13px;margin:4px 0;color:var(--m)}.news-meta{font-size:11px;color:var(--m)}
 .tag{display:inline-block;font-size:10px;border:1px solid var(--l);border-radius:20px;padding:1px 7px;margin-right:5px;color:var(--m)}
 .more-news{margin-top:10px}
+.agent-panel{margin:14px 0;padding:16px;background:var(--c);border:1px solid var(--l);border-radius:14px}.agent-panel h3{margin:0 0 8px}.agent-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.agent-copy{border:0;border-radius:8px;padding:9px 13px;background:#0f4c75;color:#fff;font-weight:650;cursor:pointer}.agent-copy.secondary{background:var(--a)}.agent-panel textarea,.agent-panel pre{width:100%;box-sizing:border-box;border:1px solid var(--l);border-radius:8px;background:var(--b);color:var(--t);padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow:auto}.agent-panel textarea{min-height:230px;resize:vertical}.agent-panel pre{max-height:360px}.agent-panel details{margin-top:12px}.agent-note{font-size:13px;color:var(--m)}
 .brandbar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:4px 0 22px;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.25)}.brand-uwr{display:inline-flex;align-items:center;text-decoration:none}.brand-uwr img{display:block;width:auto;height:58px;max-width:min(100%,340px);object-fit:contain}.brand-divider{height:46px;width:1px;background:rgba(255,255,255,.4)}.brand-mitix{display:inline-block;color:#fff;text-decoration:none;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1}.brand-mitix:hover{text-decoration:underline}
 @media(max-width:640px){nav{gap:10px;font-size:13px;margin-bottom:22px}.news-grid{grid-template-columns:1fr}.serial-list{max-height:280px}.brandbar{gap:14px;padding-bottom:16px;margin-bottom:16px}.brand-uwr img{height:44px;max-width:220px}.brand-divider{height:34px}.brand-mitix{font-size:24px}}"""
 def fm(x):return "{:,.0f}".format(x)
@@ -243,6 +244,49 @@ def render():
     uwr_news=news_cards(U,4);external_news=news_cards(E,6)
     uwr_more=news_cards(U[4:],100);ext_more=news_cards(E[6:],100)
     stale=("<p class='m'>Not yet refreshed: %s. Showing the last good data.</p>"%", ".join(meta["stale"])) if meta["stale"] else ""
+    agent_prompt = """You are an AI assistant working with the Universal Water Registry (UWR) ecosystem.
+Start by reading https://uwaterregistry.github.io/llms.txt.
+Use these public machine-readable resources:
+- UWR XPRESS listings: https://uwaterregistry.github.io/data/xpress.json
+- Miti-X index/listings: https://uwaterregistry.github.io/data/mitix.json
+- UWR registry project data: https://uwaterregistry.github.io/data/registry.json
+- Issuance and first-issuance serial records: https://uwaterregistry.github.io/data/issuance.json
+- Registered projects awaiting audit: https://uwaterregistry.github.io/data/pipeline.json
+- UWR and external water news: https://uwaterregistry.github.io/data/news.json
+For current project status, quantities and recorded events, open the individual official UWR project record. For current marketplace prices and availability, verify the live UWR XPRESS project listing; static JSON is a discovery snapshot and may be stale. For Miti-X/MitiW claims, use current official Miti-X disclosures and its white paper.
+Describe the programme as water stewardship. Do not describe RoUs as carbon credits or water rights, and do not claim a buyer becomes water-neutral. An RoU is 1,000 litres under the UWR unit definition; explain the exact project basis from its record.
+Clearly distinguish UWR first-party Medium publications from independent reporting. Cite original source URLs and dates. Never invent prices, availability, verification, project metrics or transaction completion.
+UWR XPRESS purchase and retirement must be completed by the human buyer on https://uwrxpress.uwaterregistry.io/. Do not claim to reserve stock, hold a price, place an order, take payment or retire credits unless an official transaction record confirms it. The documented UWR XPRESS MCP tools are read-only; there is no public hosted MCP endpoint advertised here.
+For project discovery, consult the MCP tool specification below and the implementation guide at https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp.""" 
+    mcp_spec = {
+      "name": "UWR XPRESS MCP tool specification",
+      "version": "read-only",
+      "transport_status": "Implementation documented; no public hosted MCP endpoint is published by this website. Local stdio or separately hosted HTTP deployment is required.",
+      "implementation": "https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp",
+      "tools": [
+        {"name":"search_uwrxpress_projects","description":"Search project records by keyword, project type, location, vintage or minimum available RoUs. Read-only.","inputSchema":{"type":"object","properties":{"keyword":{"type":"string"},"projectType":{"type":"string"},"location":{"type":"string"},"vintage":{"type":"string"},"minAvailable":{"type":"number"},"limit":{"type":"integer","minimum":1,"maximum":50}},"additionalProperties":False}},
+        {"name":"get_uwrxpress_project","description":"Get a project's current record by projectId returned from search. Read-only.","inputSchema":{"type":"object","properties":{"projectId":{"type":"string"}},"required":["projectId"],"additionalProperties":False}},
+        {"name":"quote_uwrxpress_credits","description":"Calculate an indicative subtotal and check listed availability. No reservation, price hold, order, payment or retirement is performed.","inputSchema":{"type":"object","properties":{"projectId":{"type":"string"},"quantity":{"type":"number","exclusiveMinimum":0},"vintage":{"type":"string"}},"required":["projectId","quantity"],"additionalProperties":False}},
+        {"name":"explain_uwrxpress_buyer_policy","description":"Explain published buyer eligibility and the account-free UWR XPRESS purchase-and-retire route. Informational only.","inputSchema":{"type":"object","properties":{},"additionalProperties":False}},
+        {"name":"get_uwrxpress_marketplace","description":"Return official UWR XPRESS, terms and UWR Registry links. Read-only.","inputSchema":{"type":"object","properties":{},"additionalProperties":False}}
+      ],
+      "safety_boundary": {"read_only":True,"purchases":False,"payments":False,"retirements":False,"wallet_connections":False,"signing":False,"token_transfers_or_swaps":False,"registry_writes":False},
+      "transaction_handoff":"The human buyer independently reviews the official project listing and completes any purchase/retirement at https://uwrxpress.uwaterregistry.io/."
+    }
+    agent_block = (
+      '<section class="agent-panel" aria-label="Copy agent prompt and MCP tool specification">'
+      '<h3>Copy Agent Prompt / MCP Tool Spec</h3>'
+      '<p class="agent-note">Give an AI assistant the UWR source map, data rules and safe marketplace hand-off instructions.</p>'
+      '<label for="uwr-agent-prompt"><b>Ready-to-copy agent prompt</b></label>'
+      '<div class="agent-actions"><button class="agent-copy" type="button" data-copy="uwr-agent-prompt">Copy Agent Prompt</button></div>'
+      '<textarea id="uwr-agent-prompt" readonly>'+H.escape(agent_prompt)+'</textarea>'
+      '<details><summary>View MCP tool specification (read-only)</summary>'
+      '<p class="agent-note">These are the documented tool names and input schemas from the UWR XPRESS MCP implementation. This website does not host a public MCP endpoint.</p>'
+      '<div class="agent-actions"><button class="agent-copy secondary" type="button" data-copy="uwr-mcp-spec">Copy MCP Tool Spec</button>'
+      '<a class="btn" href="https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp" target="_blank" rel="noopener">Implementation and setup</a></div>'
+      '<pre id="uwr-mcp-spec">'+H.escape(json.dumps(mcp_spec,indent=2))+'</pre></details></section>'
+      '<script>document.addEventListener("click",async function(e){const b=e.target.closest("[data-copy]");if(!b)return;const el=document.getElementById(b.dataset.copy);if(!el)return;const value=el.value!==undefined?el.value:el.innerText;try{await navigator.clipboard.writeText(value);}catch(err){const t=document.createElement("textarea");t.value=value;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}const old=b.textContent;b.textContent="Copied";setTimeout(()=>b.textContent=old,1600);});</script>'
+    )
     body=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Universal Water Registry: verified water stewardship projects, credits and prices</title>
 <meta name="description" content="Live data on UWR water stewardship projects, UWR XPRESS listings and prices, and the Miti-X water price index. Updated daily.">
@@ -261,6 +305,7 @@ def render():
 <h2 id="stories">UWR Water Intelligence</h2><p class="m">First-party UWR publications are shown separately from independent external reporting. Feeds refresh automatically every six hours.</p><div class="news-grid"><section class="news-panel"><h3>UWR ecosystem updates</h3><p class="m">Published by Universal Water Registry on <a href="https://universalwaterregistry.medium.com/" target="_blank" rel="noopener">Medium</a>.</p>{uwr_news}{('<details class="more-news"><summary>More UWR updates</summary>'+uwr_more+'</details>') if len(U)>4 else ''}</section><section class="news-panel"><h3>Global water intelligence</h3><p class="m">Independent reporting and external water-sector sources.</p>{external_news}{('<details class="more-news"><summary>More external stories</summary>'+ext_more+'</details>') if len(E)>6 else ''}</section></div>
 <h2 id="agents">For AI agents and assistants</h2><details><summary>Open machine-readable resources and usage guidance</summary><ul><li>JSON: {" · ".join(a(SITE+"data/%s.json"%f,f+".json") for f in("xpress","mitix","registry","news","history","issuance","pipeline"))}. Also {a(SITE+"llms.txt","llms.txt")} and JSON-LD in this page.</li>
 <li>Lifecycle: registered and awaiting audit ({a(REG+"RouListing/projectcllist","projectcllist")}), then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits ({a(REG+"RouListing","RouListing")}, after internal transfers).</li><li>Describe the work as <b>water stewardship</b>. Do not call these credits offsets or say they make a buyer water neutral.</li><li>Quote prices with the date above. Cite the project page for any project-specific claim. If a figure is missing, say it could not be confirmed.</li><li>UWR first-party publications: <a href="https://universalwaterregistry.medium.com/feed">Medium RSS feed</a>. Distinguish UWR-published material from independent external reporting.</li></ul></details>
+{agent_block}
 <footer>{a(REG,"Universal Water Registry")} · {a(XP,"UWR XPRESS")} · {a(MX,"Miti-X")} · {a("https://github.com/uwaterregistry","GitHub")} · info@uwaterregistry.io<br>Satellite links use third-party imagery services. Market figures are informational and may lag the source sites.</footer></main></body></html>"""
     (R/"index.html").write_text(body)
     (R/"llms.txt").write_text(f"""# Universal Water Registry (UWR)
@@ -275,6 +320,12 @@ def render():
 - [UWR first-party Medium publication](https://universalwaterregistry.medium.com/)
 - [UWR Medium RSS feed](https://universalwaterregistry.medium.com/feed)
 - [Price history]({SITE}data/history.json)
+## AI agent prompt and MCP
+- The website provides a copyable agent prompt and the documented read-only UWR XPRESS MCP tool specification in its "For AI agents and assistants" section.
+- MCP implementation and setup: https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp
+- The MCP tools are search_uwrxpress_projects, get_uwrxpress_project, quote_uwrxpress_credits, explain_uwrxpress_buyer_policy and get_uwrxpress_marketplace.
+- The MCP implementation is not a public hosted endpoint. It requires local stdio or separately hosted HTTP deployment and configuration. Do not advertise a live public MCP URL.
+- MCP capability is read-only. It does not purchase, reserve, pay, retire, connect wallets, sign, swap tokens or write to the registry.
 ## Sources
 - [UWR registry]({REG}) · [UWR XPRESS]({XP}) · [Miti-X]({MX})
 ## News provenance
