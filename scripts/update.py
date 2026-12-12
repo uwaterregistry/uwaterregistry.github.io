@@ -189,7 +189,8 @@ details{border:1px solid var(--l);border-radius:9px;padding:7px 10px;background:
 .news-item p{font-size:13px;margin:4px 0;color:var(--m)}.news-meta{font-size:11px;color:var(--m)}
 .tag{display:inline-block;font-size:10px;border:1px solid var(--l);border-radius:20px;padding:1px 7px;margin-right:5px;color:var(--m)}
 .more-news{margin-top:10px}
-@media(max-width:640px){nav{gap:10px;font-size:13px;margin-bottom:22px}.news-grid{grid-template-columns:1fr}.serial-list{max-height:280px}}"""
+.brandbar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:4px 0 22px;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.25)}.brand-uwr{display:inline-flex;align-items:center;text-decoration:none}.brand-uwr img{display:block;width:auto;height:58px;max-width:min(100%,340px);object-fit:contain}.brand-divider{height:46px;width:1px;background:rgba(255,255,255,.4)}.brand-mitix{display:inline-block;color:#fff;text-decoration:none;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1}.brand-mitix:hover{text-decoration:underline}
+@media(max-width:640px){nav{gap:10px;font-size:13px;margin-bottom:22px}.news-grid{grid-template-columns:1fr}.serial-list{max-height:280px}.brandbar{gap:14px;padding-bottom:16px;margin-bottom:16px}.brand-uwr img{height:44px;max-width:220px}.brand-divider{height:34px}.brand-mitix{font-size:24px}}"""
 def fm(x):return "{:,.0f}".format(x)
 def tbl(h,rows):return '<div class="s"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'%("".join("<th>%s</th>"%x for x in h),"".join("<tr>%s</tr>"%"".join("<td>%s</td>"%c for c in r) for r in rows))
 def a(u,t):return '<a href="%s">%s</a>'%(H.escape(u,quote=True),H.escape(t))
@@ -246,7 +247,7 @@ def render():
 <title>Universal Water Registry: verified water stewardship projects, credits and prices</title>
 <meta name="description" content="Live data on UWR water stewardship projects, UWR XPRESS listings and prices, and the Miti-X water price index. Updated daily.">
 <link rel="canonical" href="{SITE}"><script type="application/ld+json">{json.dumps(ld)}</script><style>{CSS}</style></head><body>
-<header><div class="w"><nav aria-label="Main"><a href="#market">Market</a><a href="#xpress">UWR XPRESS</a><a href="#miti-x">Miti-X</a><a href="#pipeline">Credit pipeline</a><a href="#audit">Awaiting audit</a><a href="#issuance">Issuance</a><a href="#registry">Live credits</a><a href="#stories">India stories</a><a href="#agents">For AI agents</a></nav>
+<header><div class="w"><div class="brandbar"><a class="brand-uwr" href="{REG}" aria-label="Universal Water Registry"><img src="https://www.miti-x.io/uwr.svg" alt="Universal Water Registry logo"></a><span class="brand-divider" aria-hidden="true"></span><a class="brand-mitix" href="{MX}" aria-label="Miti-X official website">Miti-X</a></div><nav aria-label="Main"><a href="#market">Market</a><a href="#xpress">UWR XPRESS</a><a href="#miti-x">Miti-X</a><a href="#pipeline">Credit pipeline</a><a href="#audit">Awaiting audit</a><a href="#issuance">Issuance</a><a href="#registry">Live credits</a><a href="#stories">India stories</a><a href="#agents">For AI agents</a></nav>
 <h1>Verified water stewardship, in one live view</h1><p>Projects verified on the Universal Water Registry, credits you can buy and retire on UWR XPRESS, and the Miti-X water price index. Data refreshed daily.</p>
 <a class="btn" href="{XP}">Buy and retire on UWR XPRESS</a><a class="btn" href="{MX}">Miti-X</a><a class="btn" href="{CAMPUS}">Student tool</a></div></header>
 <main class="w"><div class="k" id="market">{"".join("<div><small>%s</small><b>%s</b></div>"%s for s in stats)}</div>
