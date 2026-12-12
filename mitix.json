@@ -1,0 +1,70 @@
+{
+ "updated": "2026-12-11",
+ "data": {
+  "index_usd": 0.057,
+  "rous_sold": 461,
+  "tokens_minted": 365,
+  "listings": [
+   {
+    "project_id": 483,
+    "usd_per_rou": 0.07,
+    "quantity": 76635,
+    "vintage": 2023
+   },
+   {
+    "project_id": 521,
+    "usd_per_rou": 0.065,
+    "quantity": 5000,
+    "vintage": 2024
+   },
+   {
+    "project_id": 497,
+    "usd_per_rou": 0.075,
+    "quantity": 4861,
+    "vintage": 2024
+   },
+   {
+    "project_id": 521,
+    "usd_per_rou": 0.069,
+    "quantity": 2000,
+    "vintage": 2024
+   },
+   {
+    "project_id": 466,
+    "usd_per_rou": 0.071,
+    "quantity": 1950,
+    "vintage": 2024
+   },
+   {
+    "project_id": 490,
+    "usd_per_rou": 0.069,
+    "quantity": 1690,
+    "vintage": 2024
+   },
+   {
+    "project_id": 502,
+    "usd_per_rou": 0.08,
+    "quantity": 500,
+    "vintage": 2024
+   },
+   {
+    "project_id": 502,
+    "usd_per_rou": 1.059,
+    "quantity": 500,
+    "vintage": 2024
+   },
+   {
+    "project_id": 304,
+    "usd_per_rou": 0.068,
+    "quantity": 500,
+    "vintage": 2022
+   },
+   {
+    "project_id": 414,
+    "usd_per_rou": 0.07,
+    "quantity": 500,
+    "vintage": 2023
+   }
+  ]
+ }
+}

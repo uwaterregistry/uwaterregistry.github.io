@@ -1,0 +1,33 @@
+{
+ "updated": "2026-12-12",
+ "data": [
+  {
+   "uwr_id": 588,
+   "url": "https://github.com/uwaterregistry/Project-588-UWR",
+   "title": "Gainful use of industrial effluent at Shree Prakash Textiles (Gujarat) Private Limited",
+   "lat": 23.04517,
+   "lon": 72.61447,
+   "held_in_abeyance": 260351,
+   "issuances": [
+    {
+     "date": "2026-12-08",
+     "qty": 318956,
+     "blocks": [
+      {
+       "serial": "0001-000001-161465-UWR-RoU-IN-588-01012023-31122023",
+       "vintage": 2023,
+       "quantity": 161465,
+       "range_ok": true
+      },
+      {
+       "serial": "0001-161466-318956-UWR-RoU-IN-588-01012024-31122024",
+       "vintage": 2024,
+       "quantity": 157491,
+       "range_ok": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

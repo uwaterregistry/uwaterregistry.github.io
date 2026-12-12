@@ -1,0 +1,27 @@
+name: Daily update and deploy
+on:
+  schedule: [{cron: "30 0 * * *"}]   # 06:00 IST
+  workflow_dispatch:
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: true}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/update.py
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+      - run: |
+          git config user.name uwr-bot; git config user.email bot@uwaterregistry.io
+          git add -A; git diff --cached --quiet || (git commit -m "Daily data update $(date -u +%F)" && git push)
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: .}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
