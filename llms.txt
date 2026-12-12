@@ -10,6 +10,12 @@
 - [UWR first-party Medium publication](https://universalwaterregistry.medium.com/)
 - [UWR Medium RSS feed](https://universalwaterregistry.medium.com/feed)
 - [Price history](https://uwaterregistry.github.io/data/history.json)
+## AI agent prompt and MCP
+- The website provides a copyable agent prompt and the documented read-only UWR XPRESS MCP tool specification in its "For AI agents and assistants" section.
+- MCP implementation and setup: https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp
+- The MCP tools are search_uwrxpress_projects, get_uwrxpress_project, quote_uwrxpress_credits, explain_uwrxpress_buyer_policy and get_uwrxpress_marketplace.
+- The MCP implementation is not a public hosted endpoint. It requires local stdio or separately hosted HTTP deployment and configuration. Do not advertise a live public MCP URL.
+- MCP capability is read-only. It does not purchase, reserve, pay, retire, connect wallets, sign, swap tokens or write to the registry.
 ## Sources
 - [UWR registry](https://www.uwaterregistry.io/) · [UWR XPRESS](https://uwrxpress.uwaterregistry.io/) · [Miti-X](https://www.miti-x.io/)
 ## News provenance
