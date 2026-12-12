@@ -1,0 +1,30 @@
+name: Validate UWR site
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python -m py_compile scripts/update.py
+      - name: Rebuild site from committed data
+        run: python scripts/update.py --build
+      - name: Validate published JSON
+        run: |
+          python -m json.tool data/news.json > /dev/null
+          python -m json.tool data/issuance.json > /dev/null
+          python -m json.tool data/registry.json > /dev/null
+      - name: Check compact registry and news sections
+        run: |
+          grep -q "UWR Water Intelligence" index.html
+          grep -q "UWR ecosystem updates" index.html
+          grep -q "serial records" index.html
