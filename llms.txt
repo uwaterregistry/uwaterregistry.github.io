@@ -16,6 +16,14 @@
 - The MCP tools are search_uwrxpress_projects, get_uwrxpress_project, quote_uwrxpress_credits, explain_uwrxpress_buyer_policy and get_uwrxpress_marketplace.
 - The MCP implementation is not a public hosted endpoint. It requires local stdio or separately hosted HTTP deployment and configuration. Do not advertise a live public MCP URL.
 - MCP capability is read-only. It does not purchase, reserve, pay, retire, connect wallets, sign, swap tokens or write to the registry.
+## Searchable topical guides
+- [Water credits: meaning, types and registry records](https://uwaterregistry.github.io/water-credits/)
+- [Water stewardship: projects and catchment context](https://uwaterregistry.github.io/water-stewardship/)
+- [Water credit standards, protocols and frameworks](https://uwaterregistry.github.io/water-credit-frameworks/)
+- [Water conservation credits: measurement and verification](https://uwaterregistry.github.io/water-conservation-credits/)
+- [Rainwater harvesting credits](https://uwaterregistry.github.io/rainwater-harvesting-credits/)
+- [Groundwater recharge credits](https://uwaterregistry.github.io/groundwater-recharge-credits/)
+- [Wastewater reuse credits](https://uwaterregistry.github.io/wastewater-reuse-credits/)
 ## Sources
 - [UWR registry](https://www.uwaterregistry.io/) · [UWR XPRESS](https://uwrxpress.uwaterregistry.io/) · [Miti-X](https://www.miti-x.io/)
 ## News provenance

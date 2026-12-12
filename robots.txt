@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+
 Sitemap: https://uwaterregistry.github.io/sitemap.xml
