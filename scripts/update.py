@@ -75,17 +75,24 @@ def news():
         root=ET.fromstring(get("https://universalwaterregistry.medium.com/feed"))
         for entry in root.iter():
             if entry.tag.split("}")[-1] not in ("entry","item"):continue
-            vals={}
+            vals={};image_url=""
             for child in list(entry):
                 tag=child.tag.split("}")[-1]
                 if tag=="link":
                     href=child.attrib.get("href") or "".join(child.itertext()).strip()
                     if href and child.attrib.get("rel","alternate")=="alternate":vals["url"]=href
                 elif tag in ("title","published","updated","summary","content","pubDate","description"):vals[tag]="".join(child.itertext())
+                if tag in ("thumbnail","content") and child.attrib.get("url","").startswith("https://"):
+                    candidate=child.attrib["url"]
+                    if "medium.com" in P.urlparse(candidate).netloc:image_url=candidate
+            raw_content=vals.get("content") or vals.get("summary") or vals.get("description") or ""
+            if not image_url:
+                match=re.search(r'<img[^>]+src=["\\'](https://[^"\\']+)["\\']',H.unescape(raw_content),re.I)
+                if match and "medium.com" in P.urlparse(match[1]).netloc:image_url=match[1]
             title=txt(vals.get("title",""));desc=txt(vals.get("summary") or vals.get("description") or vals.get("content") or "")
             if len(desc)>360:desc=desc[:357].rsplit(" ",1)[0]+"..."
             url=vals.get("url","");date=vals.get("published") or vals.get("updated") or vals.get("pubDate") or ""
-            if title and url:add({"title":title,"url":url,"source":"Universal Water Registry (Medium)","date":date,"stream":"uwr","category":category(title,desc),"description":desc})
+            if title and url:add({"title":title,"url":url,"source":"Universal Water Registry (Medium)","date":date,"stream":"uwr","category":category(title,desc),"description":desc,"image":image_url})
     except Exception as e:print("WARN UWR Medium feed",repr(e))
     try:
         q="India (water conservation OR groundwater recharge OR rainwater harvesting OR water stewardship OR wastewater reuse) when:14d"
@@ -195,7 +202,7 @@ details{border:1px solid var(--l);border-radius:9px;padding:7px 10px;background:
 .serial-list{margin-top:8px;max-height:360px;overflow:auto}.serial-list table{font-size:12px}.serial-list td{overflow-wrap:anywhere}
 .news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:14px 0}
 .news-panel{background:var(--c);border:1px solid var(--l);border-radius:13px;padding:14px;min-width:0}
-.news-panel h3{margin:0 0 10px;font-size:17px}.news-item{padding:10px 0;border-top:1px solid var(--l)}.news-item:first-of-type{border-top:0}
+.news-panel h3{margin:0 0 10px;font-size:17px}.news-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--l)}.news-item:first-of-type{border-top:0}.news-thumb{width:112px;height:78px;flex:0 0 112px;object-fit:cover;border-radius:8px;background:var(--l)}.news-copy{min-width:0;flex:1}
 .news-item a{font-weight:650;text-decoration:none}.news-item a:hover{text-decoration:underline}
 .news-item p{font-size:13px;margin:4px 0;color:var(--m)}.news-meta{font-size:11px;color:var(--m)}
 .tag{display:inline-block;font-size:10px;border:1px solid var(--l);border-radius:20px;padding:1px 7px;margin-right:5px;color:var(--m)}
@@ -285,11 +292,12 @@ def render():
     def news_cards(items,limit):
         cards=[]
         for n in items[:limit]:
-            cards.append('<article class="news-item"><span class="tag">%s</span><a href="%s" target="_blank" rel="noopener">%s</a>%s<div class="news-meta">%s · %s</div></article>'%(H.escape(n.get("category","Water intelligence")),H.escape(n.get("url",""),quote=True),H.escape(n.get("title","")),('<p>'+H.escape(n.get("description",""))+'</p>') if n.get("description") else '',H.escape(n.get("source","")),H.escape((n.get("date") or "")[:16])))
+            thumb=('<img class="news-thumb" src="%s" alt="" loading="lazy" referrerpolicy="no-referrer">'%H.escape(n.get("image",""),quote=True)) if n.get("image","").startswith("https://") and "medium.com" in P.urlparse(n.get("image","")).netloc else ""
+            cards.append('<article class="news-item">%s<div class="news-copy"><span class="tag">%s</span><a href="%s" target="_blank" rel="noopener">%s</a>%s<div class="news-meta">%s · %s</div></div></article>'%(thumb,H.escape(n.get("category","Water intelligence")),H.escape(n.get("url",""),quote=True),H.escape(n.get("title","")),('<p>'+H.escape(n.get("description",""))+'</p>') if n.get("description") else '',H.escape(n.get("source","")),H.escape((n.get("date") or "")[:16])))
         return "".join(cards) or '<p class="m">New stories will appear after the next successful feed refresh.</p>'
     U=[n for n in N if n.get("stream")=="uwr"];E=[n for n in N if n.get("stream")!="uwr"]
-    uwr_news=news_cards(U,4);external_news=news_cards(E,6)
-    uwr_more=news_cards(U[4:],100);ext_more=news_cards(E[6:],100)
+    uwr_news=news_cards(U,100);external_news=news_cards(E,6)
+    uwr_more="";ext_more=news_cards(E[6:],100)
     stale=("<p class='m'>Not yet refreshed: %s. Showing the last good data.</p>"%", ".join(meta["stale"])) if meta["stale"] else ""
     agent_prompt = """You are an AI assistant working with the Universal Water Registry (UWR) ecosystem.
 Start by reading https://uwaterregistry.github.io/llms.txt.
@@ -362,7 +370,7 @@ For project discovery, consult the MCP tool specification below and the implemen
 <h2 id="audit">Stage 1: registered, awaiting audit</h2><p class="m">Projects approved for verification on the {a(REG+"RouListing/projectcllist","UWR registry")}. They move to issuance once the audit completes.</p>{tbl(["UWR ID","Project","Status","Location","Years","Satellite"],pl) if pl else "<p class='m'>Appears after the first daily run.</p>"}
 <h2 id="issuance">Stage 2: issued credits and serial numbers</h2><p class="m">One compact row per project. Expand a project to inspect every vintage and exact serial ID. Serial IDs show first issuance; live balances after transfers are in stage 3.</p>{tbl(["UWR ID","Project","Issued","Quantity","Vintage range · validation","Serial records","Satellite"],ir) if ir else "<p class='m'>Issuance data appears after the first daily run.</p>"}
 <h2 id="registry">Stage 3: live credits, with satellite views</h2><p class="m">{Rg["total"]} projects on the {a(REG+"RouListing","UWR registry")} page, which shows live credits remaining after internal transfers. Satellite links open imagery at the stated precision; surveyed coordinates replace region centres when added.</p>{tbl(["UWR ID","Project","Type","Location","Years","Satellite"],rr)}
-<h2 id="stories">UWR Water Intelligence</h2><p class="m">First-party UWR publications are shown separately from independent external reporting. Feeds refresh automatically every six hours.</p><div class="news-grid"><section class="news-panel"><h3>UWR ecosystem updates</h3><p class="m">Published by Universal Water Registry on <a href="https://universalwaterregistry.medium.com/" target="_blank" rel="noopener">Medium</a>.</p>{uwr_news}{('<details class="more-news"><summary>More UWR updates</summary>'+uwr_more+'</details>') if len(U)>4 else ''}</section><section class="news-panel"><h3>Global water intelligence</h3><p class="m">Independent reporting and external water-sector sources.</p>{external_news}{('<details class="more-news"><summary>More external stories</summary>'+ext_more+'</details>') if len(E)>6 else ''}</section></div>
+<h2 id="stories">UWR Water Intelligence</h2><p class="m">First-party UWR publications are shown separately from independent external reporting. Feeds refresh automatically every six hours.</p><div class="news-grid"><section class="news-panel"><h3>UWR ecosystem updates</h3><p class="m">Published by Universal Water Registry on <a href="https://universalwaterregistry.medium.com/" target="_blank" rel="noopener">Medium</a>.</p>{uwr_news}</section><section class="news-panel"><h3>Global water intelligence</h3><p class="m">Independent reporting and external water-sector sources.</p>{external_news}{('<details class="more-news"><summary>More external stories</summary>'+ext_more+'</details>') if len(E)>6 else ''}</section></div>
 <section id="water-topics" class="topic-hub"><h2>Explore water credits, stewardship and conservation</h2><p>Independent guides to water-credit concepts, project activities, standards and accounting frameworks. Start with the topic that matches your question.</p><div class="topic-grid">
 <article><h3><a href="/water-credits/">Water credits</a></h3><p>Understand water credits, Rainwater Offset Units (RoUs), registry records, issuance and retirement.</p></article>
 <article><h3><a href="/water-stewardship/">Water stewardship</a></h3><p>Explore catchment context, shared water challenges, corporate stewardship and credible claims.</p></article>
