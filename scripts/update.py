@@ -357,7 +357,7 @@ For project discovery, consult the MCP tool specification below and the implemen
 <div class="hero-copy"><div class="hero-eyebrow">Water stewardship · Nature finance</div><h1>Monetize the Past.<br><span class="hero-accent">Build Water Resilience.</span></h1>
 <p>A global standard, registry and marketplace for water stewardship. Discover projects supporting rainwater harvesting, groundwater recharge and water reuse, backed by transparent project information and public records.</p>
 <div class="hero-actions"><a class="btn" href="{XP}">Explore UWR XPRESS&nbsp; →</a><a class="btn btn-outline" href="{REG}">Discover the Registry&nbsp; →</a><a class="btn btn-campus" href="{CAMPUS}">Campus Water Credits&nbsp; →</a></div></div>
-<div class="hero-art"><img class="hero-logo" src="/uwr-homepage-water-journey.jpg" alt="Water journey from drought and campus water-footprint awareness to community water restoration"></div></div></header>
+<div class="hero-art"><img class="hero-logo" src="/assets/uwr-water-resilience-hero.svg" alt="Rainwater harvesting, groundwater recharge and treated water reuse for a water-secure tomorrow"></div></div></header>
 <main class="w"><div class="k" id="market">{"".join("<div><small>%s</small><b>%s</b></div>"%s for s in stats)}</div>
 <section class="feature-strip" aria-label="UWR programme pillars">
 <article class="feature-card"><div class="feature-icon" aria-hidden="true">◌</div><div><h3>Water Credits</h3><p>1 RoU represents 1,000 litres under the UWR unit definition. Explore project records and listed availability.</p></div></article>
