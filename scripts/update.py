@@ -357,7 +357,7 @@ For project discovery, consult the MCP tool specification below and the implemen
 <div class="hero-copy"><div class="hero-eyebrow">Water stewardship · Nature finance</div><h1>Monetize the Past.<br><span class="hero-accent">Build Water Resilience.</span></h1>
 <p>A global standard, registry and marketplace for water stewardship. Discover projects supporting rainwater harvesting, groundwater recharge and water reuse, backed by transparent project information and public records.</p>
 <div class="hero-actions"><a class="btn" href="{XP}">Explore UWR XPRESS&nbsp; →</a><a class="btn btn-outline" href="{REG}">Discover the Registry&nbsp; →</a><a class="btn btn-campus" href="{CAMPUS}">Campus Water Credits&nbsp; →</a></div></div>
-<div class="hero-art"><img class="hero-logo" src="/assets/uwr-water-resilience-hero.svg" alt="Rainwater harvesting, groundwater recharge and treated water reuse for a water-secure tomorrow"></div></div></header>
+<div class="hero-art"><img class="hero-logo" src="/assets/uwr-water-resilience-hero.webp" alt="Rainwater harvesting, groundwater recharge and treated water reuse for a water-secure tomorrow"></div></div></header>
 <main class="w"><div class="k" id="market">{"".join("<div><small>%s</small><b>%s</b></div>"%s for s in stats)}</div>
 <section class="uwr-edge" aria-labelledby="uwr-edge-title">
 <div class="uwr-edge-heading"><span class="hero-eyebrow">THE UWR DIFFERENCE</span><h2 id="uwr-edge-title">Make water stewardship accessible.</h2><p>UWR brings together four defining features to help eligible water projects move from verified outcomes to discoverable public listings and digital market infrastructure.</p></div>
