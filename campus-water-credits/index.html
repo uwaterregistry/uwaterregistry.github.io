@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UWR Water Footprint & Project Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#071827;--panel:#102b40;--line:#2a5069;--ink:#eef8fc;--muted:#abc2cf;--aqua:#42c3e7;--green:#9be2c1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#061522,#0b3046);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:30px 20px}header{padding:22px 0 26px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--aqua);letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-size:12px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.04;margin:12px 0}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
+p,.muted{color:var(--muted)}a{color:#77dcf4}label{display:block;font-weight:650;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#061522;color:var(--ink);font:inherit}
+button,.button{display:inline-block;background:var(--aqua);border:0;border-radius:9px;padding:11px 16px;font-weight:750;color:#052033;cursor:pointer;text-decoration:none;margin:6px 8px 6px 0}
+.pill{display:inline-block;border:1px solid #3a8b70;color:var(--green);border-radius:99px;padding:4px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:22px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.step{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--muted);font-size:13px}
+.result{font-size:34px;font-weight:800;color:var(--green);margin:6px 0}.note{border-left:3px solid var(--aqua);padding:10px 14px;background:#0a2234;color:var(--muted);border-radius:6px}
+iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;background:#fff}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;color:var(--muted);font-size:13px}
+@media(max-width:600px){main{padding:20px 14px}iframe{height:650px}}
+</style></head>
+<body><main>
+<header>
+<div class="eyebrow">Universal Water Registry · UWR Xpress</div>
+<h1>Start with your water footprint.</h1>
+<p>Estimate a water-use volume, understand its equivalent in Rainwater Offset Units (RoUs), and explore currently listed water-stewardship projects from UWR Xpress.</p>
+<span class="pill">FOOTPRINT ESTIMATE · LIVE PROJECT SOURCE · DISCOVERY ONLY</span>
+</header>
+<nav class="steps" aria-label="Journey">
+<span class="step">1 · Estimate water use</span><span class="step">2 · Explore projects</span><span class="step">3 · Understand retirement</span>
+</nav>
+<section class="card" id="estimate">
+<h2>Step 1 — Estimate your water use</h2>
+<p>Enter a water-use figure you already have from a bill, meter, audit or internal report. This simple calculator does not independently measure or validate your footprint.</p>
+<div class="grid">
+<div><label for="litres">Water used (litres)</label><input id="litres" type="number" min="0" step="1" placeholder="e.g. 250000"></div>
+<div><label for="period">Reporting period</label><select id="period"><option value="Annual">Annual</option><option value="Monthly">Monthly</option><option value="Daily">Daily</option><option value="Custom">Custom period</option></select></div>
+</div>
+<button id="calculate">Calculate RoU equivalent</button>
+<div id="result" class="card" hidden aria-live="polite">
+<div class="muted">Illustrative volume equivalent</div><div class="result" id="rou">—</div>
+<div id="litresOut" class="muted"></div>
+<p class="note">UWR defines 1 RoU as 1,000 litres (1 m³) of verified water conservation activity. This is a volume comparison only—not proof that the selected project offsets your water use, nor a water-neutrality claim. Round-up RoUs are shown as a planning estimate.</p>
+</div>
+</section>
+<section class="card" id="projects">
+<h2>Step 2 — Explore live UWR Xpress projects</h2>
+<p>The official Project Listing is the source of truth for current project names, descriptions, displayed prices and available RoUs. Inventory can change. Use its own filters to compare project type and vintage.</p>
+<p><a class="button" href="https://uwrxpress.uwaterregistry.io/ProjectListing" target="_blank" rel="noopener noreferrer">Open UWR Xpress Project Listing ↗</a></p>
+<iframe title="UWR Xpress public project listing" src="https://uwrxpress.uwaterregistry.io/ProjectListing" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<p class="muted">If the marketplace does not display inside this frame, open it using the link above.</p>
+</section>
+<section class="card" id="retirement">
+<h2>Step 3 — Understand the UWR Xpress retirement record</h2>
+<p>UWR confirms that a purchaser using the direct purchase-and-retire route does not need a separate UWR Registry buyer account. UWR Xpress processes retirement on the purchaser's behalf; the retirement is recorded in the UWR Registry and a retirement certificate is emailed to the purchaser.</p>
+<p>That account-free route does not remove the marketplace's age or legal-capacity requirements. The published terms require buyers to be at least 18 and legally capable of entering the terms.</p>
+<a href="https://uwrxpress.uwaterregistry.io/TermsandConditions" target="_blank" rel="noopener noreferrer">Read UWR Xpress terms ↗</a>
+<div class="note" style="margin-top:14px">This app is currently an educational discovery experience. It does not collect payment details, place orders, purchase RoUs or initiate retirements.</div>
+</section>
+<footer>
+Sources: <a href="https://uwrxpress.uwaterregistry.io/ProjectListing">UWR Xpress Project Listing</a> · <a href="https://www.uwaterregistry.io/RouListing">UWR Registry RoU Listing</a> · <a href="https://uwrxpress.uwaterregistry.io/TermsandConditions">UWR Xpress Terms</a>.<br>
+A water-footprint estimate requires a defined boundary, period, source data and methodology. This calculator only converts a user-entered litre quantity into a simple RoU volume equivalent.
+</footer>
+</main>
+<script>
+const input=document.getElementById("litres"),period=document.getElementById("period"),result=document.getElementById("result");
+document.getElementById("calculate").addEventListener("click",()=>{
+ const litres=Number(input.value);
+ if(!Number.isFinite(litres)||litres<=0){input.focus();return}
+ const exact=litres/1000, rounded=Math.ceil(exact);
+ document.getElementById("rou").textContent=rounded.toLocaleString()+" RoUs (rounded up)";
+ document.getElementById("litresOut").textContent=litres.toLocaleString()+" litres · "+exact.toLocaleString(undefined,{maximumFractionDigits:3})+" exact RoU equivalents · "+period.value+" period";
+ result.hidden=false;
+});
+</script></body></html>
