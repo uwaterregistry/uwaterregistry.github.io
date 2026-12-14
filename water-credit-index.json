@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "generated_for": "UWR public discovery",
+  "canonical_site": "https://uwaterregistry.github.io/",
+  "organization": {
+    "name": "Universal Water Registry",
+    "official_site": "https://www.uwaterregistry.io/",
+    "knowledge_hub": "https://uwaterregistry.github.io/",
+    "marketplace": "https://uwrxpress.uwaterregistry.io/"
+  },
+  "source_hierarchy": [
+    {
+      "role": "programme_standards_registry_records",
+      "url": "https://www.uwaterregistry.io/"
+    },
+    {
+      "role": "live_marketplace_listings",
+      "url": "https://uwrxpress.uwaterregistry.io/ProjectListing"
+    },
+    {
+      "role": "explanatory_topic_guides",
+      "url": "https://uwaterregistry.github.io/"
+    },
+    {
+      "role": "first_party_updates",
+      "url": "https://universalwaterregistry.medium.com/"
+    }
+  ],
+  "unit": {
+    "name": "Rainwater Offset Unit",
+    "abbreviation": "RoU",
+    "programme": "Universal Water Registry",
+    "programme_definition": "UWR describes one RoU as typically representing one cubic metre (1,000 litres) of groundwater-equivalent water-related outcome, subject to the applicable standard, methodology, project boundary and evidence.",
+    "limitations": [
+      "not a water right",
+      "not physical water delivery",
+      "not a carbon credit"
+    ]
+  },
+  "topics": [
+    {
+      "id": "water-credits",
+      "name": "Water credits",
+      "url": "https://uwaterregistry.github.io/water-credits/",
+      "keywords": [
+        "water credits",
+        "water credit registry",
+        "Rainwater Offset Unit",
+        "RoU"
+      ]
+    },
+    {
+      "id": "water-stewardship",
+      "name": "Water stewardship",
+      "url": "https://uwaterregistry.github.io/water-stewardship/",
+      "keywords": [
+        "water stewardship",
+        "catchment context",
+        "corporate water stewardship"
+      ]
+    },
+    {
+      "id": "water-credit-frameworks",
+      "name": "Water credit standards and frameworks",
+      "url": "https://uwaterregistry.github.io/water-credit-frameworks/",
+      "keywords": [
+        "water credit standards",
+        "VWBA 2.0",
+        "AWS Standard",
+        "GRI 303"
+      ]
+    },
+    {
+      "id": "water-conservation-credits",
+      "name": "Water conservation credits",
+      "url": "https://uwaterregistry.github.io/water-conservation-credits/",
+      "keywords": [
+        "water conservation",
+        "measurement",
+        "monitoring",
+        "verification"
+      ]
+    },
+    {
+      "id": "rainwater-harvesting-credits",
+      "name": "Rainwater harvesting credits",
+      "url": "https://uwaterregistry.github.io/rainwater-harvesting-credits/",
+      "keywords": [
+        "rainwater harvesting",
+        "rainwater capture",
+        "farm ponds"
+      ]
+    },
+    {
+      "id": "groundwater-recharge-credits",
+      "name": "Groundwater recharge credits",
+      "url": "https://uwaterregistry.github.io/groundwater-recharge-credits/",
+      "keywords": [
+        "groundwater recharge",
+        "aquifer",
+        "recharge monitoring"
+      ]
+    },
+    {
+      "id": "wastewater-reuse-credits",
+      "name": "Wastewater reuse credits",
+      "url": "https://uwaterregistry.github.io/wastewater-reuse-credits/",
+      "keywords": [
+        "wastewater reuse",
+        "ETP",
+        "STP",
+        "CETP",
+        "treated wastewater"
+      ]
+    }
+  ],
+  "machine_readable": {
+    "llms": "https://uwaterregistry.github.io/llms.txt",
+    "llms_full": "https://uwaterregistry.github.io/llms-full.txt",
+    "agent_guide": "https://uwaterregistry.github.io/agent-discovery.md",
+    "sitemap": "https://uwaterregistry.github.io/sitemap.xml"
+  },
+  "public_data_feeds": [
+    "https://uwaterregistry.github.io/data/xpress.json",
+    "https://uwaterregistry.github.io/data/mitix.json",
+    "https://uwaterregistry.github.io/data/registry.json",
+    "https://uwaterregistry.github.io/data/issuance.json",
+    "https://uwaterregistry.github.io/data/pipeline.json",
+    "https://uwaterregistry.github.io/data/news.json",
+    "https://uwaterregistry.github.io/data/history.json"
+  ],
+  "guidance": {
+    "verify_live_status": true,
+    "registry_record_is_marketplace_offer": false,
+    "static_feed_is_live_quote": false,
+    "attribute_programme_claims_to_uwr": true,
+    "distinguish_first_party_and_independent_sources": true
+  }
+}
