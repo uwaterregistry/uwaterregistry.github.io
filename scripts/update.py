@@ -87,7 +87,7 @@ def news():
                     if "medium.com" in P.urlparse(candidate).netloc:image_url=candidate
             raw_content=vals.get("content") or vals.get("summary") or vals.get("description") or ""
             if not image_url:
-                match=re.search(r'<img[^>]+src=["\\'](https://[^"\\']+)["\\']',H.unescape(raw_content),re.I)
+                match=re.search(r"""<img[^>]+src=["'](https://[^"']+)["']""",H.unescape(raw_content),re.I)
                 if match and "medium.com" in P.urlparse(match[1]).netloc:image_url=match[1]
             title=txt(vals.get("title",""));desc=txt(vals.get("summary") or vals.get("description") or vals.get("content") or "")
             if len(desc)>360:desc=desc[:357].rsplit(" ",1)[0]+"..."
