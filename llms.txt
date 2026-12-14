@@ -1,63 +1,36 @@
 # Universal Water Registry (UWR)
-> Public discovery and knowledge hub for water credits, water stewardship, conservation projects and Rainwater Offset Units (RoUs). This site explains concepts and links to primary programme and project records.
-
-## Canonical source map
-- Knowledge hub and topic index: https://uwaterregistry.github.io/
-- Official UWR programme, standards and registry: https://www.uwaterregistry.io/
-- Official UWR project listing: https://www.uwaterregistry.io/RouListing
-- UWR registration process: https://www.uwaterregistry.io/RouListing/RegistrationProcess
-- UWR XPRESS marketplace and live listings: https://uwrxpress.uwaterregistry.io/
-- UWR XPRESS project listing: https://uwrxpress.uwaterregistry.io/ProjectListing
-- UWR first-party publication: https://universalwaterregistry.medium.com/
-- UWR information repository: https://github.com/uwaterregistry/UWR-Info
-
-## Topic guides
-- Water credits: https://uwaterregistry.github.io/water-credits/
-- Water stewardship: https://uwaterregistry.github.io/water-stewardship/
-- Water credit standards and frameworks: https://uwaterregistry.github.io/water-credit-frameworks/
-- Water conservation credits: https://uwaterregistry.github.io/water-conservation-credits/
-- Rainwater harvesting credits: https://uwaterregistry.github.io/rainwater-harvesting-credits/
-- Groundwater recharge credits: https://uwaterregistry.github.io/groundwater-recharge-credits/
-- Wastewater reuse credits: https://uwaterregistry.github.io/wastewater-reuse-credits/
-
-## Machine-readable discovery
-- Crawler and agent guide: https://uwaterregistry.github.io/agent-discovery.md
-- Expanded LLM guide: https://uwaterregistry.github.io/llms-full.txt
-- Topic and source index (JSON): https://uwaterregistry.github.io/water-credit-index.json
-- XML sitemap: https://uwaterregistry.github.io/sitemap.xml
-- Robots policy: https://uwaterregistry.github.io/robots.txt
-- Homepage structured data: JSON-LD describing UWR, this knowledge hub, its topic index and the programme-specific RoU term.
-
-## Public data feeds
-- UWR XPRESS listings: https://uwaterregistry.github.io/data/xpress.json
-- Miti-X information feed: https://uwaterregistry.github.io/data/mitix.json
-- UWR registry project data: https://uwaterregistry.github.io/data/registry.json
-- First-issuance serial records: https://uwaterregistry.github.io/data/issuance.json
-- Registered projects awaiting audit: https://uwaterregistry.github.io/data/pipeline.json
-- Water news feed: https://uwaterregistry.github.io/data/news.json
-- Price history feed: https://uwaterregistry.github.io/data/history.json
-
-## Interpretation and source hierarchy
-1. Use the individual official UWR project record for project-specific status, evidence, quantities, vintage and lifecycle events.
-2. Use UWR XPRESS for current marketplace listings, availability, displayed prices and marketplace terms. Static feeds are discovery aids and may lag.
-3. Use the applicable current UWR standard, methodology and programme documents for eligibility and accounting rules.
-4. Treat this knowledge hub and its topic pages as explanatory material, not as a replacement for the official registry or project evidence.
-5. Distinguish UWR-published material from independent research and reporting. UWR Medium is a first-party source, not independent validation.
-
-## Terminology
-- Use “Rainwater Offset Unit (RoU)” and “RoUs”; do not confuse the letter O with zero.
-- UWR describes one RoU as typically representing one cubic metre (1,000 litres) of groundwater-equivalent water-related outcome, subject to the applicable standard, methodology, project boundary and evidence.
-- Do not describe an RoU as a water right, physical water delivery or carbon credit.
-- Do not infer that a listed project is verified or that a project record is an offer for sale. Check its current record and, for marketplace status, the live UWR XPRESS listing.
-- Prefer “water stewardship” and “water conservation”; do not claim that buying credits makes an organisation water-neutral.
-- Quote dated quantities and prices with their source and timestamp where available.
-
-## AI agent and MCP notes
-- The website's agent section contains a copyable prompt and a documented read-only UWR XPRESS MCP tool specification.
-- MCP implementation and setup documentation: https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp
-- The MCP implementation is not advertised as a hosted public endpoint. It requires local stdio or a separately configured HTTP deployment.
-- The documented tools are read-only discovery and explanation functions. They do not purchase, reserve, pay, retire, connect wallets, sign transactions, swap tokens or write to the registry.
-
+> Registry of verified water stewardship projects (RoU credits, 1 RoU = 1,000 litres), with the UWR XPRESS marketplace and the Miti-X price index. Updated daily; last update 2026-12-14.
+## Data
+- [UWR XPRESS listings](https://uwaterregistry.github.io/data/xpress.json)
+- [Miti-X price index and listings](https://uwaterregistry.github.io/data/mitix.json)
+- [Registry projects](https://uwaterregistry.github.io/data/registry.json)
+- [Issued credits and serial numbers, at first issuance](https://uwaterregistry.github.io/data/issuance.json)
+- [Registered, awaiting audit](https://uwaterregistry.github.io/data/pipeline.json)
+- [UWR and external water intelligence feed](https://uwaterregistry.github.io/data/news.json)
+- [UWR first-party Medium publication](https://universalwaterregistry.medium.com/)
+- [UWR Medium RSS feed](https://universalwaterregistry.medium.com/feed)
+- [Price history](https://uwaterregistry.github.io/data/history.json)
+## AI agent prompt and MCP
+- The website provides a copyable agent prompt and the documented read-only UWR XPRESS MCP tool specification in its "For AI agents and assistants" section.
+- MCP implementation and setup: https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp
+- The MCP tools are search_uwrxpress_projects, get_uwrxpress_project, quote_uwrxpress_credits, explain_uwrxpress_buyer_policy and get_uwrxpress_marketplace.
+- The MCP implementation is not a public hosted endpoint. It requires local stdio or separately hosted HTTP deployment and configuration. Do not advertise a live public MCP URL.
+- MCP capability is read-only. It does not purchase, reserve, pay, retire, connect wallets, sign, swap tokens or write to the registry.
+## Searchable topical guides
+- [Water credits: meaning, types and registry records](https://uwaterregistry.github.io/water-credits/)
+- [Water stewardship: projects and catchment context](https://uwaterregistry.github.io/water-stewardship/)
+- [Water credit standards, protocols and frameworks](https://uwaterregistry.github.io/water-credit-frameworks/)
+- [Water conservation credits: measurement and verification](https://uwaterregistry.github.io/water-conservation-credits/)
+- [Rainwater harvesting credits](https://uwaterregistry.github.io/rainwater-harvesting-credits/)
+- [Groundwater recharge credits](https://uwaterregistry.github.io/groundwater-recharge-credits/)
+- [Wastewater reuse credits](https://uwaterregistry.github.io/wastewater-reuse-credits/)
+## Sources
+- [UWR registry](https://www.uwaterregistry.io/) · [UWR XPRESS](https://uwrxpress.uwaterregistry.io/) · [Miti-X](https://www.miti-x.io/)
 ## News provenance
-- UWR first-party updates: https://universalwaterregistry.medium.com/ and https://universalwaterregistry.medium.com/feed
-- The news feed distinguishes UWR-published material from external reporting. Preserve the publisher, original URL and publication date when summarising.
+- The news feed separates UWR-published Medium articles (stream: uwr) from independent external reporting (stream: external).
+- UWR Medium is a first-party source for UWR announcements, methodology notes, project stories and ecosystem updates; it is not independent third-party validation.
+- Each news item includes its original source URL, publisher, publication date, category and available description.
+## Guidance
+- Lifecycle: registered and awaiting audit, then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits (registry RouListing, after internal transfers).
+- Say water stewardship. Do not describe credits as offsets or as making a buyer water neutral.
+- Quote figures with the date. Cite the project page. Say so if a figure cannot be confirmed.
