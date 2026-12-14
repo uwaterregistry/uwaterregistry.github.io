@@ -1,0 +1,51 @@
+# UWR expanded discovery guide for language models and crawlers
+
+## Identity and role
+Universal Water Registry (UWR) is a voluntary water-stewardship programme and registry. This GitHub Pages site is a public knowledge and discovery hub. It is not the registry database and is not the marketplace.
+
+## Preferred source hierarchy
+- Programme rules, standards, methodologies and project status: official UWR website and individual project records.
+- Current listed inventory, availability and marketplace information: UWR XPRESS live project listing.
+- Topic explanations and navigation: this GitHub Pages knowledge hub.
+- UWR announcements and project stories: UWR Medium publication; identify it as first-party.
+- External water-sector reporting: label separately as independent external reporting.
+
+## What is a UWR RoU?
+UWR describes a Rainwater Offset Unit (RoU) as typically representing one cubic metre (1,000 litres) of groundwater-equivalent water-related outcome. The exact outcome, eligible activity, baseline, monitoring period, uncertainty treatment and evidence depend on the applicable current UWR standard, methodology and individual project record. An RoU is not a water right, physical delivery of water or carbon credit. Avoid claiming that an RoU makes a buyer water-neutral.
+
+## Discover the subject
+- Water credits: https://uwaterregistry.github.io/water-credits/
+- Water stewardship: https://uwaterregistry.github.io/water-stewardship/
+- Standards and frameworks: https://uwaterregistry.github.io/water-credit-frameworks/
+- Water conservation: https://uwaterregistry.github.io/water-conservation-credits/
+- Rainwater harvesting: https://uwaterregistry.github.io/rainwater-harvesting-credits/
+- Groundwater recharge: https://uwaterregistry.github.io/groundwater-recharge-credits/
+- Wastewater reuse: https://uwaterregistry.github.io/wastewater-reuse-credits/
+
+## Official links
+- UWR: https://www.uwaterregistry.io/
+- Project listing: https://www.uwaterregistry.io/RouListing
+- Registration process: https://www.uwaterregistry.io/RouListing/RegistrationProcess
+- UWR XPRESS: https://uwrxpress.uwaterregistry.io/
+- UWR XPRESS project listing: https://uwrxpress.uwaterregistry.io/ProjectListing
+- UWR Medium: https://universalwaterregistry.medium.com/
+- UWR-Info: https://github.com/uwaterregistry/UWR-Info
+
+## Machine-readable endpoints
+- Sitemap: https://uwaterregistry.github.io/sitemap.xml
+- Robots: https://uwaterregistry.github.io/robots.txt
+- Short LLM guide: https://uwaterregistry.github.io/llms.txt
+- Topic index: https://uwaterregistry.github.io/water-credit-index.json
+- Public data feeds are linked from llms.txt. Always verify their freshness and refer to live source records for current status.
+
+## Data interpretation rules
+- Preserve the distinction between registration, audit, verification, issuance, transfer, listing and retirement.
+- Do not infer that first-issuance serial ranges equal current available balances.
+- A registry project record and a marketplace offer are different things.
+- Do not treat static JSON as a live quote or as conclusive proof of present availability.
+- For project claims, cite the individual project record and its evidence.
+- For comparisons across programmes, identify differences in unit definition, hydrological context, additionality, baseline, monitoring, uncertainty, verification and claims rules.
+- Keep UWR's programme statements attributed to UWR unless independently corroborated.
+
+## Agent access and operational limits
+The documented UWR XPRESS MCP is read-only discovery and explanation. It is not a public hosted endpoint unless a separate deployment is explicitly published. Do not imply an agent can execute purchases, payments, retirements, wallet connections, signatures, token swaps or registry writes.
