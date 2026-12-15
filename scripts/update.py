@@ -4,6 +4,7 @@ Fetches UWR registry, UWR XPRESS, MitiX, India water news -> data/*.json -> inde
 --build re-renders from saved data without network."""
 from concurrent.futures import ThreadPoolExecutor
 import json,os,re,sys,time,html as H,datetime as dt,pathlib,urllib.parse as P,urllib.request as U,xml.etree.ElementTree as ET,email.utils as EU
+from water_index import update as update_water_index
 R=pathlib.Path(__file__).resolve().parent.parent;D=R/"data";D.mkdir(exist_ok=True)
 TODAY=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 SITE="https://uwaterregistry.github.io/";XP="https://uwrxpress.uwaterregistry.io/";REG="https://www.uwaterregistry.io/";MX="https://www.miti-x.io/"
@@ -255,7 +256,7 @@ def spark(h):
     lo,hi=min(v),max(v);r=(hi-lo) or 1
     return '<svg viewBox="0 0 160 40" role="img" aria-label="MitiW price index history"><polyline fill="none" stroke="currentColor" stroke-width="2" points="%s"/></svg>'%" ".join("%.1f,%.1f"%(i*160/(len(v)-1),36-(x-lo)/r*32) for i,x in enumerate(v))
 def render():
-    g=lambda k:(jl(k+".json",{}) or {}).get("data");X=g("xpress") or [];M=g("mitix") or {};Rg=g("registry") or {"total":0,"items":[]};N=g("news") or [];I=g("issuance") or [];Pl=g("pipeline") or {"total":0,"items":[]}
+    g=lambda k:(jl(k+".json",{}) or {}).get("data");X=g("xpress") or [];M=g("mitix") or {};Rg=g("registry") or {"total":0,"items":[]};N=g("news") or [];I=g("issuance") or [];Pl=g("pipeline") or {"total":0,"items":[]};WI=jl("water-index.json",{}) or {}
     meta=jl("site.json",{"updated":TODAY,"stale":[]});hist=jl("history.json",[]);L=jl("locations.json",{});C=jl("geo.json",{})
     S={i["uwr_id"]:[i["lat"],i["lon"]] for i in I if i.get("lat") is not None}
     for it in X+Rg["items"]+Pl["items"]:it["_w"]=where(it,L,C,S)
@@ -265,9 +266,9 @@ def render():
     def sats(w):return "pending" if not w else " · ".join(a(u,n) for n,u in sat(w[0],w[1]))+" <small>(%s)</small>"%w[2]
     pr=[x["price_inr"] for x in X];av=sum(x["available_rous"] for x in X);up=meta["updated"]
     stats=[("Water price index (MitiW)"+(", as of "+M["index_as_of"] if M.get("index_as_of") and M["index_as_of"]!=up else ""),"$%.3f / RoU"%M["index_usd"] if M else "n/a"),("RoUs sold on Miti-X",fm(M["rous_sold"]) if M.get("rous_sold") else "n/a"),("MitiW minted",fm(M["tokens_minted"]) if M.get("tokens_minted") else "n/a"),
-      ("UWR XPRESS listings","%d projects"%len(X)),("RoUs available for sale on UWRXpress marketplace",fm(av)),("XPRESS price range","INR %s-%s"%(min(pr),max(pr)) if pr else "n/a"),("Awaiting audit",str(Pl["total"])),("Projects with live credits",str(Rg["total"]))]
+      ("UWR XPRESS listings","%d projects"%len(X)),("RoUs available for sale on UWRXpress marketplace",fm(av)),("XPRESS price range","INR %s-%s"%(min(pr),max(pr)) if pr else "n/a"),("Awaiting audit",str(Pl["total"])),("Projects with live credits",str(Rg["total"])),("UWR Proposed Water Index"+(", data as of "+str(WI.get("observation_date") or WI.get("publication_date"))) if WI.get("observation_date") or WI.get("publication_date") else ""),"₹%.2f / RoU"%WI["value_inr_per_rou"] if WI.get("value_inr_per_rou") is not None else "Awaiting data")]
     ld={"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Universal Water Registry","url":REG,"email":"info@uwaterregistry.io","sameAs":[XP,MX,"https://github.com/uwaterregistry"]},
-      {"@type":"Dataset","name":"UWR water stewardship projects and market data","description":"Verified water stewardship projects (RoU credits), UWR XPRESS listings and prices, Miti-X price index, updated daily.","url":SITE,"dateModified":up,"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":SITE+"data/%s.json"%f} for f in("xpress","mitix","registry","news","history","issuance","pipeline")]},
+      {"@type":"Dataset","name":"UWR water stewardship projects and market data","description":"Verified water stewardship projects (RoU credits), UWR XPRESS listings and prices, Miti-X price index, updated daily.","url":SITE,"dateModified":up,"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":SITE+"data/%s.json"%f} for f in("xpress","mitix","registry","news","history","issuance","pipeline","water-index","water-index-history")]},
       {"@type":"ItemList","name":"UWR XPRESS listings","itemListElement":[{"@type":"Offer","name":x["title"],"url":x["url"],"price":x["price_inr"],"priceCurrency":"INR","eligibleQuantity":{"@type":"QuantitativeValue","value":x["available_rous"],"unitText":"RoU (1,000 litres)"}} for x in X]}]}
     xr=[[a(x["url"],x["title"]),"INR %.2f"%x["price_inr"],fm(x["available_rous"]),sats(x["_w"])] for x in X]
     mr=[[str(x["project_id"]),"$%.3f"%x["usd_per_rou"],fm(x["quantity"]),str(x["vintage"])] for x in M.get("listings",[])]
@@ -611,5 +612,9 @@ def main():
         h=[x for x in jl("history.json",[]) if x["date"]!=TODAY]
         h.append({"date":TODAY,"mitix_index":M.get("index_usd") if M.get("index_as_of")==TODAY else None,"rous_sold":M.get("rous_sold"),"tokens_minted":M.get("tokens_minted"),"xpress_listings":len(X),"rous_issued":sum(z["qty"] or 0 for p in (g("issuance") or []) for z in p["issuances"]),"xpress_available_rous":sum(x["available_rous"] for x in X),"xpress_min_inr":min(pr,default=None),"xpress_max_inr":max(pr,default=None)})
         save("history.json",h[-730:])
+    try:
+        update_water_index(R)
+    except Exception as e:
+        print("WARN UWR Proposed Water Index",repr(e))
     render()
 if __name__=="__main__":main()
