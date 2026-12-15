@@ -6,5 +6,5 @@
   "data_warnings": [
     "FBIL: Could not identify FBIL published USD/INR Reference Rate table"
   ],
-  "notes": "No verified common completed-day FBIL and IEX observations are currently available. No value has been estimated."
+  "notes": "No published or previously stored observation is available for one or more required inputs. No value has been estimated."
 }
