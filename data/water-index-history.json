@@ -1,0 +1,16 @@
+[
+  {
+    "publication_date": "2026-12-14",
+    "observation_date": "2026-12-14",
+    "value_inr_per_rou": 8.02,
+    "value_unrounded": 8.01916335,
+    "global_tariff_fx_inr_per_usd": 92.1225,
+    "fx_observation_date": "2026-12-14",
+    "iex_dam_weighted_mcp_inr_per_mwh": 5448.91,
+    "power_observation_date": "2026-12-14",
+    "global_water_component_inr": 38.51664375,
+    "weri_component_inr": 1.634673,
+    "status": "calculated_observation",
+    "calculation_label": "Independently calculated observation"
+  }
+]
