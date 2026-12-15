@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Daily UWR Proposed Water Index from public FBIL and IEX published observations.
+
+Formula:
+F_t = 0.8 * ((0.25 * 1.67 * USDINR_t-1) +
+              (0.75 * 0.4 * (IEX_DAM_weighted_MCP_t-1 / 1000)))
+
+IEX publishes weighted MCP in INR/MWh; convert to INR/kWh by dividing by 1000.
+The module fails closed: it never substitutes an unverified price or estimates a missing observation.
+"""
+from html.parser import HTMLParser
+from datetime import datetime, date, timezone
+from zoneinfo import ZoneInfo
+from pathlib import Path
+import json
+import re
+import urllib.request
+
+FBIL_URL = "https://www.fbil.org.in/"
+IEX_URL = "https://www.iexindia.com/market-data/day-ahead-market/market-snapshot?dp=LAST_8_DAYS&interval=DAILY"
+GLOBAL_TARIFF_USD_M3 = 1.67
+GLOBAL_WEIGHT = 0.25
+WERI_WEIGHT = 0.75
+ENERGY_KWH_M3 = 0.4
+DISCOUNT_FACTOR = 0.8
+IST = ZoneInfo("Asia/Kolkata")
+
+class TableParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows, self.row, self.cell = [], None, None
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.row = []
+        elif tag in ("td", "th") and self.row is not None:
+            self.cell = []
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None:
+            self.row.append(" ".join("".join(self.cell).split()))
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            if self.row:
+                self.rows.append(self.row)
+            self.row = None
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "UWR-Proposed-Water-Index/1.0 (https://uwaterregistry.github.io/)",
+        "Accept": "text/html,application/xhtml+xml"
+    })
+    with urllib.request.urlopen(req, timeout=35) as response:
+        return response.read().decode("utf-8", "replace")
+
+def parse_date(value):
+    value = value.strip()
+    for fmt in ("%d-%m-%Y", "%d-%b-%Y", "%d %b %Y", "%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+def number(value):
+    m = re.search(r"-?\d[\d,]*(?:\.\d+)?", value.replace(",", ""))
+    return float(m.group(0)) if m else None
+
+def parse_iex(html):
+    rows = TableParser()
+    rows.feed(html)
+    observations = {}
+    header_seen = False
+    for row in rows.rows:
+        norm = [re.sub(r"\s+", " ", c).strip().lower() for c in row]
+        if any("weighted mcp" in c and "rs/mwh" in c for c in norm):
+            header_seen = True
+            continue
+        if not header_seen or not row:
+            continue
+        d = parse_date(row[0])
+        if not d or len(row) < 2:
+            continue
+        price = number(row[-1])
+        if price is not None and price > 0:
+            observations[d.isoformat()] = price
+    if not observations:
+        raise ValueError("Could not identify IEX daily Weighted MCP (Rs/MWh) table")
+    return observations
+
+def parse_fbil(html):
+    rows = TableParser()
+    rows.feed(html)
+    observations = {}
+    header_seen = False
+    for row in rows.rows:
+        norm = [re.sub(r"\s+", " ", c).strip().lower() for c in row]
+        if "currency pairs" in norm and "rate" in norm and "date" in norm:
+            header_seen = True
+            continue
+        if not header_seen or len(row) < 4:
+            continue
+        pair = re.sub(r"\s+", "", row[2]).upper()
+        if pair not in ("INR/1USD", "INR/USD", "USD/INR"):
+            continue
+        d = parse_date(row[0])
+        rate = number(row[3])
+        if d and rate and rate > 0:
+            observations[d.isoformat()] = rate
+    if not observations:
+        raise ValueError("Could not identify FBIL published USD/INR Reference Rate table")
+    return observations
+
+def load_json(path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+def update(repo_root):
+    data_dir = Path(repo_root) / "data"
+    data_dir.mkdir(exist_ok=True)
+    today = datetime.now(IST).date()
+    errors = []
+    try:
+        fx_obs = parse_fbil(fetch(FBIL_URL))
+    except Exception as exc:
+        fx_obs = {}
+        errors.append("FBIL: " + str(exc))
+    try:
+        power_obs = parse_iex(fetch(IEX_URL))
+    except Exception as exc:
+        power_obs = {}
+        errors.append("IEX: " + str(exc))
+
+    # T-1: use only completed observations dated before the current IST publication date.
+    fx_dates = {d for d in fx_obs if date.fromisoformat(d) < today}
+    power_dates = {d for d in power_obs if date.fromisoformat(d) < today}
+    common = sorted(fx_dates & power_dates)
+    previous = load_json(data_dir / "water-index.json", {})
+    history = load_json(data_dir / "water-index-history.json", [])
+
+    if common:
+        obs_date = common[-1]
+        fx_date = power_date = obs_date
+        fx = fx_obs[fx_date]
+        dam_mwh = power_obs[power_date]
+        dam_kwh = dam_mwh / 1000.0
+        water_component = GLOBAL_WEIGHT * GLOBAL_TARIFF_USD_M3 * fx
+        weri_component = WERI_WEIGHT * ENERGY_KWH_M3 * dam_kwh
+        value = DISCOUNT_FACTOR * (water_component + weri_component)
+        record = {
+            "publication_date": today.isoformat(),
+            "value_inr_per_rou": round(value, 2),
+            "value_unrounded": round(value, 8),
+            "formula": "0.8*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
+            "global_water_tariff_usd_per_m3": GLOBAL_TARIFF_USD_M3,
+            "global_water_weight": GLOBAL_WEIGHT,
+            "global_tariff_fx_inr_per_usd": fx,
+            "global_water_component_inr": round(water_component, 8),
+            "energy_kwh_per_m3": ENERGY_KWH_M3,
+            "weri_weight": WERI_WEIGHT,
+            "iex_dam_weighted_mcp_inr_per_mwh": dam_mwh,
+            "iex_dam_price_inr_per_kwh": round(dam_kwh, 8),
+            "weri_component_inr": round(weri_component, 8),
+            "discount_factor": DISCOUNT_FACTOR,
+            "fx_observation_date": fx_date,
+            "power_observation_date": power_date,
+            "observation_date": obs_date,
+            "fx_source": FBIL_URL,
+            "power_source": IEX_URL,
+            "status": "current",
+            "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor."
+        }
+    elif previous.get("value_inr_per_rou") is not None:
+        record = dict(previous)
+        record.update({
+            "publication_date": today.isoformat(),
+            "status": "carried_forward",
+            "notes": "No common completed-day FBIL and IEX observation was parsed today. Last valid index observation carried forward; original observation dates retained.",
+            "data_warnings": errors
+        })
+    else:
+        record = {
+            "publication_date": today.isoformat(),
+            "status": "unavailable",
+            "value_inr_per_rou": None,
+            "formula": "0.8*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
+            "data_warnings": errors,
+            "notes": "No verified common completed-day FBIL and IEX observations are currently available. No value has been estimated."
+        }
+
+    record["data_warnings"] = errors
+    (data_dir / "water-index.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if record.get("value_inr_per_rou") is not None:
+        hist_entry = {k: record.get(k) for k in (
+            "publication_date", "observation_date", "value_inr_per_rou", "value_unrounded",
+            "global_tariff_fx_inr_per_usd", "iex_dam_weighted_mcp_inr_per_mwh",
+            "global_water_component_inr", "weri_component_inr", "status"
+        )}
+        history = [x for x in history if x.get("publication_date") != today.isoformat()]
+        history.append(hist_entry)
+        (data_dir / "water-index-history.json").write_text(json.dumps(history[-730:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("UWR Proposed Water Index:", json.dumps(record, ensure_ascii=False))
+    return record
