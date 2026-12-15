@@ -134,22 +134,24 @@ def update(repo_root):
         power_obs = {}
         errors.append("IEX: " + str(exc))
 
-    # T-1: use only completed observations dated before the current IST publication date.
-    fx_dates = {d for d in fx_obs if date.fromisoformat(d) < today}
-    power_dates = {d for d in power_obs if date.fromisoformat(d) < today}
-    common = sorted(fx_dates & power_dates)
+    # T-1: choose the newest published observation for each input independently.
+    # If either feed is delayed, use that input's last published observation from the prior record.
     previous = load_json(data_dir / "water-index.json", {})
     history = load_json(data_dir / "water-index-history.json", [])
+    fx_dates = sorted(d for d in fx_obs if date.fromisoformat(d) < today)
+    power_dates = sorted(d for d in power_obs if date.fromisoformat(d) < today)
+    fx_date = fx_dates[-1] if fx_dates else previous.get("fx_observation_date")
+    power_date = power_dates[-1] if power_dates else previous.get("power_observation_date")
+    fx = fx_obs[fx_date] if fx_dates else previous.get("global_tariff_fx_inr_per_usd")
+    dam_mwh = power_obs[power_date] if power_dates else previous.get("iex_dam_weighted_mcp_inr_per_mwh")
 
-    if common:
-        obs_date = common[-1]
-        fx_date = power_date = obs_date
-        fx = fx_obs[fx_date]
-        dam_mwh = power_obs[power_date]
+    if fx is not None and dam_mwh is not None and fx_date and power_date:
         dam_kwh = dam_mwh / 1000.0
         water_component = GLOBAL_WEIGHT * GLOBAL_TARIFF_USD_M3 * fx
         weri_component = WERI_WEIGHT * ENERGY_KWH_M3 * dam_kwh
         value = DISCOUNT_FACTOR * (water_component + weri_component)
+        fx_fresh, power_fresh = bool(fx_dates), bool(power_dates)
+        all_fresh = fx_fresh and power_fresh
         record = {
             "publication_date": today.isoformat(),
             "value_inr_per_rou": round(value, 2),
@@ -167,20 +169,18 @@ def update(repo_root):
             "discount_factor": DISCOUNT_FACTOR,
             "fx_observation_date": fx_date,
             "power_observation_date": power_date,
-            "observation_date": obs_date,
+            "observation_date": max(fx_date, power_date),
             "fx_source": FBIL_URL,
             "power_source": IEX_URL,
-            "status": "current",
-            "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor."
+            "status": "current" if all_fresh else "interim_last_known_data",
+            "input_freshness": {
+                "fbil_usdinr": "new_observation" if fx_fresh else "last_known_published_observation",
+                "iex_dam": "new_observation" if power_fresh else "last_known_published_observation"
+            },
+            "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor. " +
+                     ("Both inputs are newly published observations." if all_fresh else
+                      "Interim calculation: delayed or unavailable inputs use their last known published observations; each observation date is shown.")
         }
-    elif previous.get("value_inr_per_rou") is not None:
-        record = dict(previous)
-        record.update({
-            "publication_date": today.isoformat(),
-            "status": "carried_forward",
-            "notes": "No common completed-day FBIL and IEX observation was parsed today. Last valid index observation carried forward; original observation dates retained.",
-            "data_warnings": errors
-        })
     else:
         record = {
             "publication_date": today.isoformat(),
@@ -188,7 +188,7 @@ def update(repo_root):
             "value_inr_per_rou": None,
             "formula": "0.2*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
             "data_warnings": errors,
-            "notes": "No verified common completed-day FBIL and IEX observations are currently available. No value has been estimated."
+            "notes": "No published or previously stored observation is available for one or more required inputs. No value has been estimated."
         }
 
     record["data_warnings"] = errors
