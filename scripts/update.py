@@ -612,9 +612,10 @@ def main():
         h=[x for x in jl("history.json",[]) if x["date"]!=TODAY]
         h.append({"date":TODAY,"mitix_index":M.get("index_usd") if M.get("index_as_of")==TODAY else None,"rous_sold":M.get("rous_sold"),"tokens_minted":M.get("tokens_minted"),"xpress_listings":len(X),"rous_issued":sum(z["qty"] or 0 for p in (g("issuance") or []) for z in p["issuances"]),"xpress_available_rous":sum(x["available_rous"] for x in X),"xpress_min_inr":min(pr,default=None),"xpress_max_inr":max(pr,default=None)})
         save("history.json",h[-730:])
-    try:
-        update_water_index(R)
-    except Exception as e:
-        print("WARN UWR Proposed Water Index",repr(e))
+    if "--build" not in sys.argv:
+        try:
+            update_water_index(R)
+        except Exception as e:
+            print("WARN UWR Proposed Water Index",repr(e))
     render()
 if __name__=="__main__":main()
