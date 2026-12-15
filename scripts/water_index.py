@@ -2,7 +2,7 @@
 """Daily UWR Proposed Water Index from public FBIL and IEX published observations.
 
 Formula:
-F_t = 0.8 * ((0.25 * 1.67 * USDINR_t-1) +
+F_t = 0.2 * ((0.25 * 1.67 * USDINR_t-1) +
               (0.75 * 0.4 * (IEX_DAM_weighted_MCP_t-1 / 1000)))
 
 IEX publishes weighted MCP in INR/MWh; convert to INR/kWh by dividing by 1000.
@@ -22,7 +22,7 @@ GLOBAL_TARIFF_USD_M3 = 1.67
 GLOBAL_WEIGHT = 0.25
 WERI_WEIGHT = 0.75
 ENERGY_KWH_M3 = 0.4
-DISCOUNT_FACTOR = 0.8
+DISCOUNT_FACTOR = 0.2
 IST = ZoneInfo("Asia/Kolkata")
 
 class TableParser(HTMLParser):
@@ -154,7 +154,7 @@ def update(repo_root):
             "publication_date": today.isoformat(),
             "value_inr_per_rou": round(value, 2),
             "value_unrounded": round(value, 8),
-            "formula": "0.8*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
+            "formula": "0.2*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
             "global_water_tariff_usd_per_m3": GLOBAL_TARIFF_USD_M3,
             "global_water_weight": GLOBAL_WEIGHT,
             "global_tariff_fx_inr_per_usd": fx,
@@ -186,7 +186,7 @@ def update(repo_root):
             "publication_date": today.isoformat(),
             "status": "unavailable",
             "value_inr_per_rou": None,
-            "formula": "0.8*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
+            "formula": "0.2*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
             "data_warnings": errors,
             "notes": "No verified common completed-day FBIL and IEX observations are currently available. No value has been estimated."
         }
