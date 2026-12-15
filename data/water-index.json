@@ -1,10 +1,27 @@
 {
-  "publication_date": "2026-12-15",
-  "status": "unavailable",
-  "value_inr_per_rou": null,
+  "publication_date": "2026-12-14",
+  "observation_date": "2026-12-14",
+  "value_inr_per_rou": 8.02,
+  "value_unrounded": 8.01916335,
+  "status": "calculated_observation",
+  "calculation_label": "Independently calculated observation",
   "formula": "0.2*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
+  "global_water_tariff_usd_per_m3": 1.67,
+  "global_water_weight": 0.25,
+  "global_tariff_fx_inr_per_usd": 92.1225,
+  "fx_observation_date": "2026-12-14",
+  "fx_source": "https://www.fbil.org.in/",
+  "energy_kwh_per_m3": 0.4,
+  "weri_weight": 0.75,
+  "iex_dam_weighted_mcp_inr_per_mwh": 5448.91,
+  "iex_dam_price_inr_per_kwh": 5.44891,
+  "power_observation_date": "2026-12-14",
+  "power_source": "https://www.iexindia.com/market-data/day-ahead-market/market-snapshot?dp=LAST_8_DAYS&interval=DAILY",
+  "discount_factor": 0.2,
+  "global_water_component_inr": 38.51664375,
+  "weri_component_inr": 1.634673,
   "data_warnings": [
-    "FBIL: Could not identify FBIL published USD/INR Reference Rate table"
+    "This is an independently calculated historical observation; it is not a live-feed-confirmed publication."
   ],
-  "notes": "No published or previously stored observation is available for one or more required inputs. No value has been estimated."
+  "notes": "Independently calculated reference for 14 December 2026 from the stated FBIL USD/INR reference rate and IEX DAM weighted MCP observations. Rounded to ₹8.02 per RoU. Informational reference only; not an exchange-approved price or guaranteed trading floor."
 }
