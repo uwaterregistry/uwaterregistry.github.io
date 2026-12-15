@@ -1,0 +1,10 @@
+{
+  "publication_date": "2026-12-15",
+  "status": "unavailable",
+  "value_inr_per_rou": null,
+  "formula": "0.8*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
+  "data_warnings": [
+    "FBIL: Could not identify FBIL published USD/INR Reference Rate table"
+  ],
+  "notes": "No verified common completed-day FBIL and IEX observations are currently available. No value has been estimated."
+}
