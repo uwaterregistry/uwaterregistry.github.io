@@ -42,5 +42,16 @@
   "xpress_available_rous": 88040,
   "xpress_min_inr": 2.75,
   "xpress_max_inr": 46.0
+ },
+ {
+  "date": "2026-12-16",
+  "mitix_index": null,
+  "rous_sold": 461,
+  "tokens_minted": 365,
+  "xpress_listings": 8,
+  "rous_issued": 5465018,
+  "xpress_available_rous": 88040,
+  "xpress_min_inr": 2.75,
+  "xpress_max_inr": 46.0
  }
 ]
