@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "title": "UWR Proposed Water Index historical observations",
+  "unit": "INR per RoU",
+  "source_status": "backfill_pending",
+  "source_methods": {
+    "electricity": "IEX Day-Ahead Market daily Weighted MCP (Rs/MWh)",
+    "foreign_exchange": "RBI reference-rate archive / FBIL USD-INR reference series",
+    "note": "Historical values will be reconstructed from paired published daily observations. This public chart feed contains index outputs only, not raw inputs or calculation parameters."
+  },
+  "note": "Historical backfill is pending. The chart currently shows only four real published observations from 14–17 December 2026. Missing dates are not interpolated.",
+  "observations": [
+    {
+      "date": "2026-12-14",
+      "value": 8.02,
+      "status": "calculated_observation"
+    },
+    {
+      "date": "2026-12-15",
+      "value": 8.02,
+      "status": "interim_last_known_data"
+    },
+    {
+      "date": "2026-12-16",
+      "value": 8,
+      "status": "interim_last_known_data"
+    },
+    {
+      "date": "2026-12-17",
+      "value": 7.98,
+      "status": "interim_last_known_data"
+    }
+  ]
+}
