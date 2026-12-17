@@ -23,9 +23,11 @@ jobs:
           python -m json.tool data/news.json > /dev/null
           python -m json.tool data/issuance.json > /dev/null
           python -m json.tool data/registry.json > /dev/null
+          python -m json.tool data/water-index-chart.json > /dev/null
       - name: Check compact registry and news sections
         run: |
-          grep -q "UWR Water Intelligence" index.html
+          grep -q "UWR Proposed Water Index" index.html
+          grep -q "water-index-history" index.html
           grep -q "UWR ecosystem updates" index.html
           grep -q "serial records" index.html
       - name: Check SEO landing pages, canonical URLs and sitemap
