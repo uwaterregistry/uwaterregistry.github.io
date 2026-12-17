@@ -83,25 +83,35 @@ footer{border-top:1px solid #dce8f2;padding-top:24px}
 <script>
 (function(){
 const root=document.getElementById('water-index-history');if(!root)return;
-let rows=[],range='1M',interval='daily';
-const $=id=>document.getElementById(id),fmt=v=>'₹'+Number(v).toFixed(2),dateFmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
-function bucket(data,mode){if(mode==='daily')return data;const map=new Map();data.forEach(r=>{const d=new Date(r.date+'T00:00:00');let key;if(mode==='weekly'){const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);key=d.toISOString().slice(0,10)}else key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(!map.has(key))map.set(key,[]);map.get(key).push(r)});return [...map.entries()].map(([k,a])=>({date:a[a.length-1].date,value:a.reduce((s,x)=>s+x.value,0)/a.length,count:a.length,status:a.some(x=>x.status!=='fresh')?'mixed':'fresh'}))}
-function render(){if(!rows.length){$('wi-chart').innerHTML='<text x="450" y="150" text-anchor="middle">No historical observations are available.</text>';return}
-const lastDate=rows[rows.length-1].date,end=new Date(lastDate+'T00:00:00'),months={1:1,3:3,6:6,12:12}[range==='1Y'?12:range==='6M'?6:range==='3M'?3:1];const start=new Date(end);start.setMonth(start.getMonth()-months);let selected=rows.filter(r=>new Date(r.date+'T00:00:00')>=start);if(!selected.length)selected=rows.slice();const data=bucket(selected,interval),first=selected[0],last=selected[selected.length-1],change=last.value-first.value,pct=first.value?change/first.value*100:0,high=selected.reduce((a,b)=>b.value>a.value?b:a),low=selected.reduce((a,b)=>b.value<a.value?b:a),avg=selected.reduce((s,x)=>s+x.value,0)/selected.length;
-$('wi-latest').textContent=fmt(last.value);$('wi-latest-date').textContent='As of '+dateFmt(last.date);$('wi-change').textContent=(change>=0?'+':'')+fmt(change);$('wi-change-pct').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'% over selected period';$('wi-change').style.color=change>=0?'#16845b':'#b84a4a';$('wi-high').textContent=fmt(high.value);$('wi-high-date').textContent=dateFmt(high.date);$('wi-low').textContent=fmt(low.value);$('wi-low-date').textContent=dateFmt(low.date);$('wi-average').textContent=fmt(avg);$('wi-count').textContent=selected.length+' observations';$('wi-coverage').textContent='Coverage: '+dateFmt(rows[0].date)+' – '+dateFmt(lastDate)+' · '+rows.length+' records';
-const svg=$('wi-chart'),W=900,H=300,L=70,R=22,T=24,B=48,vals=data.map(x=>x.value),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min||0.2)*.18,ymin=min-pad,ymax=max+pad,x=i=>L+(data.length===1?0:i/(data.length-1))*(W-L-R),y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
-let out='<defs><linearGradient id="wi-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#55bdc3" stop-opacity=".45"/><stop offset="100%" stop-color="#55bdc3" stop-opacity="0"/></linearGradient></defs>';
-for(let i=0;i<5;i++){const v=ymin+(ymax-ymin)*i/4,yy=y(v);out+='<line class="wi-gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text class="wi-axis-label" x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end">'+v.toFixed(2)+'</text>'}
-const pts=data.map((d,i)=>[x(i),y(d.value)]),path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),area=path+' L'+pts[pts.length-1][0]+','+(H-B)+' L'+pts[0][0]+','+(H-B)+' Z';out+='<path class="wi-area" d="'+area+'"/><path class="wi-line" d="'+path+'"/>';
-pts.forEach((p,i)=>{out+='<circle class="wi-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"><title>'+dateFmt(data[i].date)+': '+fmt(data[i].value)+'</title></circle>'});
-const labelCount=Math.min(6,data.length);for(let i=0;i<labelCount;i++){const ix=Math.round(i*(data.length-1)/Math.max(1,labelCount-1));out+='<text class="wi-axis-label" x="'+x(ix)+'" y="'+(H-17)+'" text-anchor="middle">'+dateFmt(data[ix].date).replace(/, \d{4}/,'')+'</text>'}
-svg.innerHTML=out;
-const coverageDays=Math.round((new Date(rows[rows.length-1].date)-new Date(rows[0].date))/86400000)+1;
-$('wi-note').textContent=coverageDays<300?'Historical backfill is incomplete: the chart currently contains '+rows.length+' real observations across '+coverageDays+' calendar days. Daily/weekly/monthly views use only available records; no missing values have been interpolated.':'Historical reconstruction uses published IEX daily Weighted MCP and RBI/FBIL USD/INR reference-rate observations. Weekly and monthly views aggregate available daily index observations; missing dates are not interpolated.';
+const svg=document.getElementById('wi-chart'),note=document.getElementById('wi-note');
+const fmt=v=>'₹'+Number(v).toFixed(2);
+const dateFmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+function draw(rows){
+ if(!rows.length){svg.innerHTML='<text x="450" y="150" text-anchor="middle">No index observations available for this period.</text>';return;}
+ const latest=new Date(rows[rows.length-1].date+'T00:00:00');
+ const cutoff=new Date(latest);cutoff.setDate(cutoff.getDate()-30);
+ const data=rows.filter(r=>new Date(r.date+'T00:00:00')>=cutoff);
+ const W=900,H=300,L=76,R=24,T=24,B=48,values=data.map(x=>x.value);
+ const min=Math.min(...values),max=Math.max(...values),pad=(max-min||0.2)*.2,ymin=min-pad,ymax=max+pad;
+ const x=i=>L+(data.length===1?.5:i/(data.length-1))*(W-L-R);
+ const y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+ let out='<defs><linearGradient id="wi-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#55bdc3" stop-opacity=".35"/><stop offset="100%" stop-color="#55bdc3" stop-opacity="0"/></linearGradient></defs>';
+ for(let i=0;i<5;i++){const v=ymin+(ymax-ymin)*i/4,yy=y(v);out+='<line class="wi-gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text class="wi-axis-label" x="'+(L-12)+'" y="'+(yy+4)+'" text-anchor="end">'+v.toFixed(2)+'</text>';}
+ const pts=data.map((d,i)=>[x(i),y(d.value)]);
+ const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ const area=path+' L'+pts[pts.length-1][0]+','+(H-B)+' L'+pts[0][0]+','+(H-B)+' Z';
+ out+='<path class="wi-area" d="'+area+'"/><path class="wi-line" d="'+path+'"/>';
+ pts.forEach((p,i)=>{out+='<circle class="wi-point" cx="'+p[0]+'" cy="'+p[1]+'" r="5"><title>'+dateFmt(data[i].date)+': '+fmt(data[i].value)+'</title></circle>';});
+ const labels=Math.min(6,data.length);
+ for(let i=0;i<labels;i++){const ix=Math.round(i*(data.length-1)/Math.max(1,labels-1));out+='<text class="wi-axis-label" x="'+x(ix)+'" y="'+(H-16)+'" text-anchor="middle">'+dateFmt(data[ix].date)+'</text>';}
+ svg.innerHTML=out;
+ const days=Math.round((new Date(data[data.length-1].date)-new Date(data[0].date))/86400000)+1;
+ note.textContent='Last 30 days through '+dateFmt(data[data.length-1].date)+' · '+data.length+' published/calculated observations spanning '+days+' calendar days. Missing dates are not interpolated.';
 }
-root.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{range=b.dataset.range;root.querySelectorAll('[data-range]').forEach(x=>x.classList.toggle('active',x===b));render()}));
-root.querySelectorAll('[data-interval]').forEach(b=>b.addEventListener('click',()=>{interval=b.dataset.interval;root.querySelectorAll('[data-interval]').forEach(x=>x.classList.toggle('active',x===b));render()}));
-fetch('/data/water-index-chart.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('chart data unavailable');return r.json()}).then(d=>{rows=(d.observations||[]).filter(x=>x.date&&Number.isFinite(Number(x.value))).map(x=>({date:x.date,value:Number(x.value),status:x.status||'unknown'})).sort((a,b)=>a.date.localeCompare(b.date));if(d.source_status&&d.source_status!=='reconstructed')$('wi-note').textContent=d.note||'Historical reconstruction is being prepared.';render()}).catch(()=>{$('wi-chart').innerHTML='<text x="450" y="150" text-anchor="middle">Historical data feed is temporarily unavailable.</text>';$('wi-coverage').textContent='Data unavailable'});
+fetch('/data/water-index-chart.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('feed unavailable');return r.json();}).then(d=>{
+ const rows=(d.observations||[]).filter(x=>x.date&&Number.isFinite(Number(x.value))).map(x=>({date:x.date,value:Number(x.value)})).sort((a,b)=>a.date.localeCompare(b.date));
+ draw(rows);
+}).catch(()=>{svg.innerHTML='<text x="450" y="150" text-anchor="middle">Index data feed is temporarily unavailable.</text>';note.textContent='Unable to load published observations.';});
 })();
 </script>
 <section class="uwr-edge" aria-labelledby="uwr-edge-title">
@@ -256,38 +266,5 @@ For project discovery, consult the MCP tool specification below and the implemen
     &quot;registry_writes&quot;: false
   },
   &quot;transaction_handoff&quot;: &quot;The human buyer independently reviews the official project listing and completes any purchase/retirement at https://uwrxpress.uwaterregistry.io/.&quot;
-}</pre></details></section><script>
-(function(){
-const root=document.getElementById('water-index-history');if(!root)return;
-const svg=document.getElementById('wi-chart'),note=document.getElementById('wi-note');
-const fmt=v=>'₹'+Number(v).toFixed(2);
-const dateFmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
-function draw(rows){
- if(!rows.length){svg.innerHTML='<text x="450" y="150" text-anchor="middle">No index observations available for this period.</text>';return;}
- const latest=new Date(rows[rows.length-1].date+'T00:00:00');
- const cutoff=new Date(latest);cutoff.setDate(cutoff.getDate()-30);
- const data=rows.filter(r=>new Date(r.date+'T00:00:00')>=cutoff);
- const W=900,H=300,L=76,R=24,T=24,B=48,values=data.map(x=>x.value);
- const min=Math.min(...values),max=Math.max(...values),pad=(max-min||0.2)*.2,ymin=min-pad,ymax=max+pad;
- const x=i=>L+(data.length===1?.5:i/(data.length-1))*(W-L-R);
- const y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
- let out='<defs><linearGradient id="wi-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#55bdc3" stop-opacity=".35"/><stop offset="100%" stop-color="#55bdc3" stop-opacity="0"/></linearGradient></defs>';
- for(let i=0;i<5;i++){const v=ymin+(ymax-ymin)*i/4,yy=y(v);out+='<line class="wi-gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text class="wi-axis-label" x="'+(L-12)+'" y="'+(yy+4)+'" text-anchor="end">'+v.toFixed(2)+'</text>';}
- const pts=data.map((d,i)=>[x(i),y(d.value)]);
- const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
- const area=path+' L'+pts[pts.length-1][0]+','+(H-B)+' L'+pts[0][0]+','+(H-B)+' Z';
- out+='<path class="wi-area" d="'+area+'"/><path class="wi-line" d="'+path+'"/>';
- pts.forEach((p,i)=>{out+='<circle class="wi-point" cx="'+p[0]+'" cy="'+p[1]+'" r="5"><title>'+dateFmt(data[i].date)+': '+fmt(data[i].value)+'</title></circle>';});
- const labels=Math.min(6,data.length);
- for(let i=0;i<labels;i++){const ix=Math.round(i*(data.length-1)/Math.max(1,labels-1));out+='<text class="wi-axis-label" x="'+x(ix)+'" y="'+(H-16)+'" text-anchor="middle">'+dateFmt(data[ix].date)+'</text>';}
- svg.innerHTML=out;
- const days=Math.round((new Date(data[data.length-1].date)-new Date(data[0].date))/86400000)+1;
- note.textContent='Last 30 days through '+dateFmt(data[data.length-1].date)+' · '+data.length+' published/calculated observations spanning '+days+' calendar days. Missing dates are not interpolated.';
-}
-fetch('/data/water-index-chart.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('feed unavailable');return r.json();}).then(d=>{
- const rows=(d.observations||[]).filter(x=>x.date&&Number.isFinite(Number(x.value))).map(x=>({date:x.date,value:Number(x.value)})).sort((a,b)=>a.date.localeCompare(b.date));
- draw(rows);
-}).catch(()=>{svg.innerHTML='<text x="450" y="150" text-anchor="middle">Index data feed is temporarily unavailable.</text>';note.textContent='Unable to load published observations.';});
-})();
-</script>
+}</pre></details></section><script>document.addEventListener("click",async function(e){const b=e.target.closest("[data-copy]");if(!b)return;const el=document.getElementById(b.dataset.copy);if(!el)return;const value=el.value!==undefined?el.value:el.innerText;try{await navigator.clipboard.writeText(value);}catch(err){const t=document.createElement("textarea");t.value=value;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}const old=b.textContent;b.textContent="Copied";setTimeout(()=>b.textContent=old,1600);});</script>
 <footer><a href="https://www.uwaterregistry.io/">Universal Water Registry</a> · <a href="https://uwrxpress.uwaterregistry.io/">UWR XPRESS</a> · <a href="https://www.miti-x.io/">Miti-X</a> · <a href="https://github.com/uwaterregistry">GitHub</a> · info@uwaterregistry.io<br>Satellite links use third-party imagery services. Market figures are informational and may lag the source sites.</footer></main></body></html>
