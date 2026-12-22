@@ -62,7 +62,22 @@ th,td{padding:13px 14px}
 footer{border-top:1px solid #dce8f2;padding-top:24px}
 @media(max-width:1000px){.k{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{max-width:100%}.hero-art{position:relative;top:auto;right:auto;transform:none;width:min(100%,560px);margin:22px 0 0}.hero-art .hero-logo{max-height:270px}.feature-strip{grid-template-columns:repeat(2,minmax(0,1fr))}nav{margin-bottom:34px}}
 @media(max-width:640px){.w{padding:0 17px}header{padding:14px 0 70px}.brandbar{gap:13px}.brand-uwr img{height:45px;max-width:190px}.brand-divider{height:34px}.brand-mitix img{height:44px;max-width:120px}nav{gap:8px 14px;font-size:12px;margin-bottom:22px}.hero-art{width:100%;margin:20px auto 0}.hero-art .hero-logo{max-height:230px;width:100%}.hero-copy{padding-top:6px}h1{font-size:40px}.hero-copy>p{font-size:16px}.hero-actions .btn{margin-right:6px;margin-bottom:8px}.feature-strip{grid-template-columns:1fr}.k{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-35px}.k div{padding:13px}.k small{min-height:0}.k b{font-size:19px}h2{margin-top:40px}}
-.lifecycle-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;margin:18px 0 32px}.lifecycle-flow article{display:flex;align-items:flex-start;gap:14px;padding:20px 22px;background:#fff;border:1px solid #dce8f2;border-radius:16px;box-shadow:0 8px 24px rgba(25,76,112,.055)}.lifecycle-flow article p{margin:5px 0 0;color:#617994;font-size:14px}.step-no{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#e1f8fa,#e8eaff);color:#087e9b;font-weight:800}.flow-arrow{font-size:30px;color:#0797b1;font-weight:700}@media(max-width:640px){.lifecycle-flow{grid-template-columns:1fr;gap:8px}.flow-arrow{transform:rotate(90deg);justify-self:center;font-size:24px}}</style></head><body>
+.lifecycle-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;margin:18px 0 32px}.lifecycle-flow article{display:flex;align-items:flex-start;gap:14px;padding:20px 22px;background:#fff;border:1px solid #dce8f2;border-radius:16px;box-shadow:0 8px 24px rgba(25,76,112,.055)}.lifecycle-flow article p{margin:5px 0 0;color:#617994;font-size:14px}.step-no{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#e1f8fa,#e8eaff);color:#087e9b;font-weight:800}.flow-arrow{font-size:30px;color:#0797b1;font-weight:700}@media(max-width:640px){.lifecycle-flow{grid-template-columns:1fr;gap:8px}.flow-arrow{transform:rotate(90deg);justify-self:center;font-size:24px}}
+/* UWR Proposed Water Index chart: full-width, readable seven-day view */
+.water-index-panel{margin:28px 0 34px;padding:clamp(18px,2.5vw,30px);border:1px solid #d8e8ed;border-radius:22px;background:linear-gradient(145deg,#f3fbfc,#fff 65%);box-shadow:0 12px 35px rgba(22,73,95,.06)}
+.water-index-head h2{margin:7px 0 4px;color:#183b59;font-size:clamp(24px,3vw,32px)}
+.water-index-head p{margin:0 0 16px;color:#607887;font-size:16px}
+.water-index-eyebrow{font-size:12px;letter-spacing:.14em;font-weight:800;color:#168d99}
+.wi-chart-wrap{width:100%;overflow:hidden;border:1px solid #e1ebef;border-radius:15px;background:#fff;padding:10px}
+#wi-chart{display:block;width:100%;height:460px;min-height:460px;color:inherit}
+.wi-gridline{stroke:#e8eff2;stroke-width:1}
+.wi-axis-label{fill:#71838d;font-size:14px}
+.wi-line{fill:none;stroke:#159aa5;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.wi-area{fill:url(#wi-fill);opacity:.45}
+.wi-point{fill:#fff;stroke:#118c99;stroke-width:3}
+.wi-note{margin:12px 0 5px;color:#637986;font-size:13px}
+@media(max-width:640px){#wi-chart{height:340px;min-height:340px}.wi-axis-label{font-size:12px}}
+</style></head><body>
 <header><div class="w"><div class="brandbar">
 <a class="brand-uwr" href="https://www.uwaterregistry.io/" aria-label="Universal Water Registry"><img src="/uwr-logo.png" alt="Universal Water Registry logo"></a>
 <span class="brand-divider" aria-hidden="true"></span>
@@ -75,10 +90,10 @@ footer{border-top:1px solid #dce8f2;padding-top:24px}
 <main class="w"><div class="k" id="market"><div><small>Water price index (MitiW), as of 2026-12-11</small><b>$0.057 / RoU</b></div><div><small>RoUs sold on Miti-X</small><b>461</b></div><div><small>MitiW minted</small><b>365</b></div><div><small>UWR XPRESS listings</small><b>8 projects</b></div><div><small>RoUs available for sale on UWRXpress marketplace</small><b>88,040</b></div><div><small>XPRESS price range</small><b>INR 2.75-46.0</b></div><div><small>Awaiting audit</small><b>14</b></div><div><small>Projects with live credits</small><b>38</b></div><div><small>UWR Proposed Water Index (FBIL 2026-12-15 · IEX 2026-12-21)</small><b>₹8.02 / RoU</b></div></div>
 <section class="water-index-panel" id="water-index-history" aria-labelledby="water-index-title">
   <div class="water-index-head">
-    <div><span class="water-index-eyebrow">UWR MARKET INDICATOR</span><h2 id="water-index-title">UWR Price Indicator</h2><p>Last 30 days · INR per RoU</p></div>
+    <div><span class="water-index-eyebrow">UWR MARKET INDICATOR</span><h2 id="water-index-title">UWR Price Indicator</h2><p>Last 7 days · INR per RoU</p></div>
   </div>
-  <div class="wi-chart-wrap"><svg id="wi-chart" viewBox="0 0 900 300" role="img" aria-label="UWR Price Indicator over the last 30 days"><text x="450" y="150" text-anchor="middle">Loading index observations…</text></svg></div>
-  <p class="wi-note" id="wi-note">Showing published observations available within the last 30 days. Missing dates are not interpolated.</p>
+  <div class="wi-chart-wrap"><svg id="wi-chart" viewBox="0 0 900 460" role="img" aria-label="UWR Proposed Water Index over the last 7 days"><text x="450" y="230" text-anchor="middle">Loading index observations…</text></svg></div>
+  <p class="wi-note" id="wi-note">Showing the latest seven calendar days of published index observations. Missing dates are not interpolated.</p>
 </section>
 <script>
 (function(){
@@ -89,9 +104,9 @@ const dateFmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digi
 function draw(rows){
  if(!rows.length){svg.innerHTML='<text x="450" y="150" text-anchor="middle">No index observations available for this period.</text>';return;}
  const latest=new Date(rows[rows.length-1].date+'T00:00:00');
- const cutoff=new Date(latest);cutoff.setDate(cutoff.getDate()-30);
+ const cutoff=new Date(latest);cutoff.setDate(cutoff.getDate()-6);
  const data=rows.filter(r=>new Date(r.date+'T00:00:00')>=cutoff);
- const W=900,H=300,L=76,R=24,T=24,B=48,values=data.map(x=>x.value);
+ const W=900,H=460,L=90,R=28,T=34,B=76,values=data.map(x=>x.value);
  const min=Math.min(...values),max=Math.max(...values),pad=(max-min||0.2)*.2,ymin=min-pad,ymax=max+pad;
  const x=i=>L+(data.length===1?.5:i/(data.length-1))*(W-L-R);
  const y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
@@ -101,12 +116,12 @@ function draw(rows){
  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
  const area=path+' L'+pts[pts.length-1][0]+','+(H-B)+' L'+pts[0][0]+','+(H-B)+' Z';
  out+='<path class="wi-area" d="'+area+'"/><path class="wi-line" d="'+path+'"/>';
- pts.forEach((p,i)=>{out+='<circle class="wi-point" cx="'+p[0]+'" cy="'+p[1]+'" r="5"><title>'+dateFmt(data[i].date)+': '+fmt(data[i].value)+'</title></circle>';});
- const labels=Math.min(6,data.length);
+ pts.forEach((p,i)=>{out+='<circle class="wi-point" cx="'+p[0]+'" cy="'+p[1]+'" r="7"><title>'+dateFmt(data[i].date)+': '+fmt(data[i].value)+'</title></circle>';});
+ const labels=Math.min(7,data.length);
  for(let i=0;i<labels;i++){const ix=Math.round(i*(data.length-1)/Math.max(1,labels-1));out+='<text class="wi-axis-label" x="'+x(ix)+'" y="'+(H-16)+'" text-anchor="middle">'+dateFmt(data[ix].date)+'</text>';}
  svg.innerHTML=out;
  const days=Math.round((new Date(data[data.length-1].date)-new Date(data[0].date))/86400000)+1;
- note.textContent='Last 30 days through '+dateFmt(data[data.length-1].date)+' · '+data.length+' published/calculated observations spanning '+days+' calendar days. Missing dates are not interpolated.';
+ note.textContent='Last 7 days through '+dateFmt(data[data.length-1].date)+' · '+data.length+' published/calculated observations spanning '+days+' calendar days. Missing dates are not interpolated.';
 }
 fetch('/data/water-index-chart.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('feed unavailable');return r.json();}).then(d=>{
  const rows=(d.observations||[]).filter(x=>x.date&&Number.isFinite(Number(x.value))).map(x=>({date:x.date,value:Number(x.value)})).sort((a,b)=>a.date.localeCompare(b.date));
