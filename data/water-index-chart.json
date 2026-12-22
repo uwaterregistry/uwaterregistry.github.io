@@ -7,11 +7,6 @@
  "note": "Seven-calendar-day view from published UWR index history. Missing dates are not interpolated.",
  "observations": [
   {
-   "date": "2026-12-16",
-   "value": 8.0,
-   "status": "interim_last_known_data"
-  },
-  {
    "date": "2026-12-17",
    "value": 7.98,
    "status": "interim_last_known_data"
@@ -39,6 +34,11 @@
   {
    "date": "2026-12-22",
    "value": 8.02,
+   "status": "interim_last_known_data"
+  },
+  {
+   "date": "2026-12-23",
+   "value": 8.03,
    "status": "interim_last_known_data"
   }
  ]
