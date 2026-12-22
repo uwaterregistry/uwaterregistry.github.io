@@ -1,5 +1,5 @@
 # Universal Water Registry (UWR)
-> Registry of verified water stewardship projects (RoU credits, 1 RoU = 1,000 litres), with the UWR XPRESS marketplace and the Miti-X price index. Updated daily; last update 2026-12-20.
+> Registry of verified water stewardship projects (RoU credits, 1 RoU = 1,000 litres), with the UWR XPRESS marketplace and the Miti-X price index. Updated daily; last update 2026-12-22.
 ## Data
 - [UWR XPRESS listings](https://uwaterregistry.github.io/data/xpress.json)
 - [Miti-X price index and listings](https://uwaterregistry.github.io/data/mitix.json)
