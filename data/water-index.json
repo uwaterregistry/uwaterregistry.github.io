@@ -1,30 +1,29 @@
 {
   "publication_date": "2026-12-22",
   "value_inr_per_rou": 8.02,
-  "value_unrounded": 8.01557955,
+  "value_unrounded": 8.0231363,
   "formula": "0.2*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
   "global_water_tariff_usd_per_m3": 1.67,
   "global_water_weight": 0.25,
-  "global_tariff_fx_inr_per_usd": 92.1225,
-  "global_water_component_inr": 38.46114375,
+  "global_tariff_fx_inr_per_usd": 92.213,
+  "global_water_component_inr": 38.4989275,
   "energy_kwh_per_m3": 0.4,
   "weri_weight": 0.75,
   "iex_dam_weighted_mcp_inr_per_mwh": 5389.18,
   "iex_dam_price_inr_per_kwh": 5.38918,
   "weri_component_inr": 1.616754,
   "discount_factor": 0.2,
-  "fx_observation_date": "2026-12-14",
+  "fx_observation_date": "2026-12-15",
   "power_observation_date": "2026-12-21",
   "observation_date": "2026-12-21",
-  "fx_source": "https://www.fbil.org.in/",
+  "fx_source": "https://www.fbil.org.in/wasdm/refrates/fetchfiltered",
   "power_source": "https://www.iexindia.com/market-data/day-ahead-market/market-snapshot?dp=LAST_8_DAYS&interval=DAILY",
   "status": "interim_last_known_data",
   "input_freshness": {
-    "fbil_usdinr": "last_known_published_observation",
-    "iex_dam": "new_observation"
+    "fbil_usdinr": "new_observation",
+    "iex_dam": "last_known_published_observation"
   },
-  "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor. Interim calculation: delayed or unavailable inputs use their last known published observations; each observation date is shown.",
-  "data_warnings": [
-    "FBIL: Could not identify FBIL published USD/INR Reference Rate table"
-  ]
+  "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor. Interim calculation: FBIL has a new published observation dated 15 December 2026; IEX retains its latest published observation dated 21 December 2026. Each observation date is shown.",
+  "data_warnings": [],
+  "fx_source_display": "https://www.fbil.org.in/"
 }
