@@ -2,7 +2,7 @@ name: Daily update and deploy
 on:
   push:
     branches: [main]
-  schedule: [{cron: "30 18 * * *"}]   # 00:00 Asia/Kolkata (IST), daily
+  schedule:\n    - cron: "30 18 * * *" # 00:00 Asia/Kolkata (IST): daily publication\n    - cron: "30 15 * * *" # 21:00 Asia/Kolkata (IST): second refresh after market data publication
   workflow_dispatch:
 permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: true}
