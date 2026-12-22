@@ -1,25 +1,11 @@
 {
   "schema_version": 1,
-  "title": "UWR Proposed Water Index historical observations",
+  "title": "UWR Proposed Water Index — last 7 days",
   "unit": "INR per RoU",
-  "source_status": "backfill_pending",
-  "source_methods": {
-    "electricity": "IEX Day-Ahead Market daily Weighted MCP (Rs/MWh)",
-    "foreign_exchange": "RBI reference-rate archive / FBIL USD-INR reference series",
-    "note": "Historical values will be reconstructed from paired published daily observations. This public chart feed contains index outputs only, not raw inputs or calculation parameters."
-  },
-  "note": "Historical backfill is pending. The chart currently shows only four real published observations from 14–17 December 2026. Missing dates are not interpolated.",
+  "period_days": 7,
+  "source_status": "published_observations",
+  "note": "Seven-calendar-day view from published UWR index history. Missing dates are not interpolated.",
   "observations": [
-    {
-      "date": "2026-12-14",
-      "value": 8.02,
-      "status": "calculated_observation"
-    },
-    {
-      "date": "2026-12-15",
-      "value": 8.02,
-      "status": "interim_last_known_data"
-    },
     {
       "date": "2026-12-16",
       "value": 8,
@@ -28,6 +14,31 @@
     {
       "date": "2026-12-17",
       "value": 7.98,
+      "status": "interim_last_known_data"
+    },
+    {
+      "date": "2026-12-18",
+      "value": 7.97,
+      "status": "interim_last_known_data"
+    },
+    {
+      "date": "2026-12-19",
+      "value": 8.01,
+      "status": "interim_last_known_data"
+    },
+    {
+      "date": "2026-12-20",
+      "value": 8.02,
+      "status": "interim_last_known_data"
+    },
+    {
+      "date": "2026-12-21",
+      "value": 8.04,
+      "status": "interim_last_known_data"
+    },
+    {
+      "date": "2026-12-22",
+      "value": 8.02,
       "status": "interim_last_known_data"
     }
   ]
