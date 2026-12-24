@@ -140,6 +140,6 @@
     "power_observation_date": "2026-12-24",
     "global_water_component_inr": 38.4702035,
     "weri_component_inr": 1.710858,
-    "status": "current"
+    "status": "interim_last_known_data"
   }
 ]
