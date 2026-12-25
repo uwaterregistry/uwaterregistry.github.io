@@ -141,5 +141,18 @@
     "global_water_component_inr": 38.4702035,
     "weri_component_inr": 1.710858,
     "status": "interim_last_known_data"
+  },
+  {
+    "publication_date": "2026-12-26",
+    "observation_date": "2026-12-25",
+    "value_inr_per_rou": 8.0,
+    "value_unrounded": 8.00109985,
+    "global_tariff_fx_inr_per_usd": 92.3659,
+    "fx_observation_date": "2026-12-18",
+    "iex_dam_weighted_mcp_inr_per_mwh": 4809.12,
+    "power_observation_date": "2026-12-25",
+    "global_water_component_inr": 38.56276325,
+    "weri_component_inr": 1.442736,
+    "status": "current"
   }
 ]
