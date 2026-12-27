@@ -16,6 +16,12 @@
 - The MCP tools are search_uwrxpress_projects, get_uwrxpress_project, quote_uwrxpress_credits, explain_uwrxpress_buyer_policy and get_uwrxpress_marketplace.
 - The MCP implementation is not a public hosted endpoint. It requires local stdio or separately hosted HTTP deployment and configuration. Do not advertise a live public MCP URL.
 - MCP capability is read-only. It does not purchase, reserve, pay, retire, connect wallets, sign, swap tokens or write to the registry.
+## Agentic commerce architecture
+- Source-aligned architecture and capability status: https://uwaterregistry.github.io/agentic-commerce.html
+- UWR XPRESS MCP is read-only discovery and indicative quoting. It cannot reserve, order, pay, retire, connect wallets, sign, transfer/swap tokens or write to the registry.
+- Miti-X/MitiW tokenisation is separate from UWR XPRESS MCP.
+- x402 is not currently published as a deployed endpoint or payment integration on this hub; do not claim it is live.
+
 ## Searchable topical guides
 - [Water credits: meaning, types and registry records](https://uwaterregistry.github.io/water-credits/)
 - [Water stewardship: projects and catchment context](https://uwaterregistry.github.io/water-stewardship/)
