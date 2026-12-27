@@ -1,51 +1,56 @@
-# Agent and crawler discovery guide — Universal Water Registry
+# UWR XPRESS agent interface
 
-## Canonical entry points
-- Knowledge hub: https://uwaterregistry.github.io/
-- Short LLM index: https://uwaterregistry.github.io/llms.txt
-- Expanded LLM guide: https://uwaterregistry.github.io/llms-full.txt
-- Topic index JSON: https://uwaterregistry.github.io/water-credit-index.json
-- Sitemap: https://uwaterregistry.github.io/sitemap.xml
-- Robots policy: https://uwaterregistry.github.io/robots.txt
-- UWR XPRESS retirement discovery manifest: https://uwaterregistry.github.io/.well-known/uwr-agent.json
+## Purpose
+A two-stage agent interface: agents discover UWR RoU listings and prepare a non-binding order summary; the buyer then completes checkout directly on UWR XPRESS. XPRESS remains the authority for payment, fulfilment and retirement confirmation.
 
-## Official UWR services
-- Official programme, standards and registry: https://www.uwaterregistry.io/
-- Official project records: https://www.uwaterregistry.io/RouListing
-- UWR XPRESS marketplace: https://uwrxpress.uwaterregistry.io/
-- UWR XPRESS live project listing: https://uwrxpress.uwaterregistry.io/ProjectListing
-- UWR first-party publication: https://universalwaterregistry.medium.com/
+## Official entry points
+- UWR knowledge hub: https://uwaterregistry.github.io/
+- Agent manifest: https://uwaterregistry.github.io/.well-known/uwr-agent.json
+- Interface design and status: https://uwaterregistry.github.io/xpress-agent-interface.md
+- UWR programme and registry: https://www.uwaterregistry.io/
+- UWR registry project records: https://www.uwaterregistry.io/RouListing
+- XPRESS marketplace: https://uwrxpress.uwaterregistry.io/
+- XPRESS live listings: https://uwrxpress.uwaterregistry.io/ProjectListing
 
-## Topic coverage
-Water credits, Rainwater Offset Units (RoUs), water stewardship, conservation, rainwater harvesting, groundwater recharge, wastewater reuse, project measurement, monitoring, verification, registry lifecycle and responsible claims. See the topic URLs in llms.txt and water-credit-index.json.
+## Two-stage workflow
+1. Discover listings from the live XPRESS page and the published discovery feed. Treat cached data as discovery only.
+2. Validate project information against the relevant UWR registry record.
+3. Prepare a non-binding summary: project, quantity requested, displayed unit price, indicative subtotal, source URLs and retrieval time. Do not reserve inventory, guarantee a price or create an order.
+4. Hand the customer to the official XPRESS website/listing to review the current terms and complete checkout.
+5. XPRESS and its authorised payment provider confirm payment. The agent must not collect or store card details, payment credentials or wallet keys.
+6. XPRESS completes the marketplace retirement workflow and provides buyer evidence. The corresponding UWR registry record is the authoritative lifecycle cross-check.
+7. Only describe a credit as retired after the marketplace evidence and registry record support that status.
 
-## UWR unit terminology
-Use “Rainwater Offset Unit (RoU)” and “RoUs”. UWR describes one RoU as typically representing 1 m³ (1,000 litres) of groundwater-equivalent water-related outcome, subject to the current applicable standard, methodology, project boundary and evidence. Do not describe it as a water right, physical water delivery or carbon credit.
+## Payment methods and regional eligibility
+The public XPRESS homepage currently advertises PayPal and Google Pay. Actual card availability, payment methods, currencies and supported countries must be checked in the live checkout. No public country allowlist or verified eligibility for the United States, United Kingdom or Middle East has been published by this interface. Middle East eligibility must be determined country by country by XPRESS and its payment provider. Do not infer eligibility from IP address.
 
-## Source hierarchy and verification
-1. For standards and programme requirements, consult current official UWR documents.
-2. For project status, quantities, vintage and lifecycle events, consult the individual UWR registry project record.
-3. For current listed availability and marketplace terms, consult the live UWR XPRESS listing.
-4. Treat this knowledge hub and its JSON indexes as discovery aids, not authoritative project evidence.
-5. Identify UWR Medium as first-party material; distinguish it from independent external reporting.
+## Capability status
+- Published: read-only discovery and user-directed marketplace handoff.
+- Design only: structured order summary.
+- Not published: order-creation API, payment-status API, retirement-status API and certificate API.
+- Not configured: x402 payment endpoint.
+This document is an integration design and capability disclosure, not an assertion that the unpublished APIs exist.
 
-## Public data feeds
-The current feed URLs are listed in https://uwaterregistry.github.io/llms.txt. Check source timestamps and verify material facts against the live source. Do not present cached/static values as real-time status.
+## Suggested future service contract (not live endpoints)
+When XPRESS publishes authenticated, documented backend services, the interface can map them to:
+- `discover`: current listings and listing references.
+- `project`: official project and registry details.
+- `quote`: a time-stamped, expiring quote from XPRESS.
+- `prepare_order`: non-binding order preparation or an XPRESS-created checkout session.
+- `checkout_status`: server-confirmed payment/order state.
+- `retirement_status`: XPRESS-confirmed retirement state and registry reference.
+- `certificate`: buyer certificate URL and registry evidence.
 
-## Crawl and indexing recommendations
-- Crawl the XML sitemap and follow canonical HTML links.
-- Read llms.txt, llms-full.txt, this guide and water-credit-index.json.
-- Preserve canonical URLs, source attribution, publication dates and project identifiers.
-- Prefer HTML page text over image-only content.
-- Re-crawl pages when lastmod changes; do not infer freshness from the crawl date alone.
+Do not call these names as API routes until XPRESS publishes the actual endpoint, authentication, schemas, error model and service-level rules.
 
-## Agent access limits
-The documented UWR XPRESS MCP implementation is read-only discovery and explanation. It is not a hosted public endpoint unless separately published. Do not claim capabilities for purchases, payments, retirements, wallet connections, signatures, token swaps or registry writes.
+## Required lifecycle states
+`available` → `summary_prepared` → `checkout_pending` → `paid` → `retirement_pending` → `retired`
+Alternative terminal states: `cancelled`, `payment_failed`, `retirement_failed_or_under_review`.
+Only XPRESS may assert payment and retirement states. A payment success must not be conflated with retirement completion.
 
-## Retirement discovery manifest
-- Manifest: https://uwaterregistry.github.io/.well-known/uwr-agent.json
-- It supports read-only listing discovery, retirement explanations, non-binding summaries and a user-directed handoff to UWR XPRESS.
-- The agent cannot submit orders, accept or route payments, reserve inventory, mark credits as retired or write to the registry.
-- A listing or quote is not proof of retirement. Verify completed retirement using the marketplace-issued buyer certificate and corresponding UWR registry record.
-- x402 is not configured or advertised as a live payment service by this manifest. Do not invent or infer a payment endpoint.
-- Miti-X/MitiW remains a separate tokenisation information layer and is not part of this retirement discovery manifest.
+## Data and claims
+- One UWR Rainwater Offset Unit (RoU) represents 1,000 litres, subject to the current applicable UWR standard, methodology, project boundary and evidence.
+- An RoU is not a water right, physical water delivery or carbon credit.
+- Do not claim that purchasing or retiring RoUs makes a buyer water-neutral.
+- Preserve project identifiers, serial references, source URLs, timestamps and evidence.
+- Distinguish UWR's programme/registry authority from XPRESS's marketplace and checkout authority.
