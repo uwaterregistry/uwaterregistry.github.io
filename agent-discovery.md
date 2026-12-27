@@ -40,3 +40,11 @@ The current feed URLs are listed in https://uwaterregistry.github.io/llms.txt. C
 
 ## Agent access limits
 The documented UWR XPRESS MCP implementation is read-only discovery and explanation. It is not a hosted public endpoint unless separately published. Do not claim capabilities for purchases, payments, retirements, wallet connections, signatures, token swaps or registry writes.
+
+
+## Agentic commerce architecture
+- Architecture and capability status: https://uwaterregistry.github.io/agentic-commerce.html
+- The documented UWR XPRESS MCP is read-only. Its quote is indicative and does not reserve stock, hold a price, place an order, accept payment or retire credits.
+- Miti-X/MitiW is a separate information and tokenisation layer; it is not part of the UWR XPRESS MCP tools.
+- x402 is not published as a deployed endpoint or payment integration on this hub. Do not advertise it as live.
+- This agent interface does not purchase, execute payments, connect wallets, sign, transfer/swap tokens or write to the registry.
