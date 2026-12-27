@@ -1,42 +1,44 @@
 # Universal Water Registry (UWR)
-> UWR is a water stewardship programme and registry with the UWR XPRESS marketplace. One Rainwater Offset Unit (RoU) represents 1,000 litres, subject to the applicable standard, methodology, project boundary and evidence.
+> Registry of verified water stewardship projects (RoU credits, 1 RoU = 1,000 litres), with the UWR XPRESS marketplace and the Miti-X price index. Updated daily; last update 2026-12-27.
+## Data
+- [UWR XPRESS listings](https://uwaterregistry.github.io/data/xpress.json)
+- [Miti-X price index and listings](https://uwaterregistry.github.io/data/mitix.json)
+- [Registry projects](https://uwaterregistry.github.io/data/registry.json)
+- [Issued credits and serial numbers, at first issuance](https://uwaterregistry.github.io/data/issuance.json)
+- [Registered, awaiting audit](https://uwaterregistry.github.io/data/pipeline.json)
+- [UWR and external water intelligence feed](https://uwaterregistry.github.io/data/news.json)
+- [UWR first-party Medium publication](https://universalwaterregistry.medium.com/)
+- [UWR Medium RSS feed](https://universalwaterregistry.medium.com/feed)
+- [Price history](https://uwaterregistry.github.io/data/history.json)
+## AI agent prompt and MCP
+- The website provides a copyable agent prompt and the documented read-only UWR XPRESS MCP tool specification in its "For AI agents and assistants" section.
+- MCP implementation and setup: https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp
+- The MCP tools are search_uwrxpress_projects, get_uwrxpress_project, quote_uwrxpress_credits, explain_uwrxpress_buyer_policy and get_uwrxpress_marketplace.
+- The MCP implementation is not a public hosted endpoint. It requires local stdio or separately hosted HTTP deployment and configuration. Do not advertise a live public MCP URL.
+- MCP capability is read-only. It does not purchase, reserve, pay, retire, connect wallets, sign, swap tokens or write to the registry.
+## Searchable topical guides
+- [Water credits: meaning, types and registry records](https://uwaterregistry.github.io/water-credits/)
+- [Water stewardship: projects and catchment context](https://uwaterregistry.github.io/water-stewardship/)
+- [Water credit standards, protocols and frameworks](https://uwaterregistry.github.io/water-credit-frameworks/)
+- [Water conservation credits: measurement and verification](https://uwaterregistry.github.io/water-conservation-credits/)
+- [Rainwater harvesting credits](https://uwaterregistry.github.io/rainwater-harvesting-credits/)
+- [Groundwater recharge credits](https://uwaterregistry.github.io/groundwater-recharge-credits/)
+- [Wastewater reuse credits](https://uwaterregistry.github.io/wastewater-reuse-credits/)
+## Sources
+- [UWR registry](https://www.uwaterregistry.io/) · [UWR XPRESS](https://uwrxpress.uwaterregistry.io/) · [Miti-X](https://www.miti-x.io/)
+## News provenance
+- The news feed separates UWR-published Medium articles (stream: uwr) from independent external reporting (stream: external).
+- UWR Medium is a first-party source for UWR announcements, methodology notes, project stories and ecosystem updates; it is not independent third-party validation.
+- Each news item includes its original source URL, publisher, publication date, category and available description.
+## Guidance
+- Lifecycle: registered and awaiting audit, then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits (registry RouListing, after internal transfers).
+- Say water stewardship. Do not describe credits as offsets or as making a buyer water neutral.
+- Quote figures with the date. Cite the project page. Say so if a figure cannot be confirmed.
+.water-index-panel{{margin:26px 0 30px;padding:clamp(18px,2.5vw,30px);border:1px solid #d8e8ed;border-radius:22px;background:linear-gradient(145deg,#f3fbfc,#fff 65%);box-shadow:0 12px 35px rgba(22,73,95,.06)}}
+.water-index-head{{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}}.water-index-eyebrow{{font-size:11px;letter-spacing:.14em;font-weight:800;color:#168d99}}.water-index-head h2{{margin:7px 0 4px;color:#183b59;font-size:clamp(22px,3vw,30px)}}.water-index-head p{{margin:0;color:#607887}}
+.water-index-current{{min-width:180px;padding:13px 17px;border-radius:14px;background:#fff;border:1px solid #dce9ed;display:flex;flex-direction:column;gap:3px}}.water-index-current small,.wi-stats small{{color:#718491;font-size:12px}}.water-index-current strong{{font-size:26px;color:#153b5b}}.water-index-current span{{font-size:12px;color:#70818b}}
+.wi-controls{{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 14px}}.wi-control-group{{display:flex;gap:6px;flex-wrap:wrap}}.wi-chip{{border:1px solid #d4e3e8;background:#fff;color:#33556a;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}}.wi-chip.active{{background:#e0f5f5;border-color:#79c7cb;color:#087b85}}.wi-chip:focus-visible{{outline:3px solid #78c9d0;outline-offset:2px}}
+.wi-stats{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}}.wi-stats>div{{background:#fff;border:1px solid #e0eaee;border-radius:13px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}}.wi-stats strong{{font-size:20px;color:#183e5d}}.wi-stats span{{font-size:12px;color:#71838d}}.wi-chart-wrap{{width:100%;overflow:hidden;border:1px solid #e1ebef;border-radius:15px;background:#fff;padding:10px}}.wi-chart-wrap svg{{display:block;width:100%;height:clamp(360px,42vw,460px);min-height:360px}}.wi-gridline{{stroke:#e8eff2;stroke-width:1}}.wi-axis-label{{fill:#71838d;font-size:14px}}.wi-line{{fill:none;stroke:#159aa5;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}}.wi-area{{fill:url(#wi-fill);opacity:.45}}.wi-point{{fill:#fff;stroke:#118c99;stroke-width:3}}.wi-chart-legend{{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 2px;color:#6c808b;font-size:12px}}.wi-chart-legend i{{display:inline-block;width:17px;height:3px;background:#159aa5;vertical-align:middle;margin-right:6px}}.wi-note{{margin:12px 0 5px;color:#637986;font-size:13px}}.wi-sources{{margin:0;color:#71838d;font-size:12px}}.wi-sources a{{color:#147e89}}
+@media(max-width:700px){{.wi-stats{{grid-template-columns:repeat(2,minmax(0,1fr))}}.wi-controls{{align-items:flex-start;flex-direction:column}}.wi-chart-wrap svg{{height:320px;min-height:320px}}}}
 
-## Official sources
-- UWR programme and registry: https://www.uwaterregistry.io/
-- UWR project and issuance records: https://www.uwaterregistry.io/RouListing
-- UWR XPRESS marketplace: https://uwrxpress.uwaterregistry.io/
-- XPRESS live project listings: https://uwrxpress.uwaterregistry.io/ProjectListing
-- Miti-X: https://www.miti-x.io/
-- UWR first-party publication: https://universalwaterregistry.medium.com/
 
-## Agent interface
-- Agent manifest: https://uwaterregistry.github.io/.well-known/uwr-agent.json
-- Agent discovery guide: https://uwaterregistry.github.io/agent-discovery.md
-- XPRESS agent interface design: https://uwaterregistry.github.io/xpress-agent-interface.md
-- Agentic commerce overview: https://uwaterregistry.github.io/agentic-commerce.html
-- Current model: agents discover listings, validate source information, prepare a non-binding order summary and hand the customer to official XPRESS checkout.
-- XPRESS controls payment processing, order fulfilment and retirement confirmation. Agents must not collect payment credentials or claim retirement without XPRESS evidence and the corresponding UWR registry record.
-- Published: read-only discovery and user-directed checkout handoff. Not published: public order creation, payment-status, retirement-status or certificate APIs. x402 is not configured.
-- The XPRESS homepage advertises PayPal and Google Pay; actual methods, card support and country availability must be confirmed at checkout. US, UK and Middle East country eligibility is not yet verified or configured.
-
-## Data feeds
-- XPRESS listings: https://uwaterregistry.github.io/data/xpress.json
-- Miti-X information: https://uwaterregistry.github.io/data/mitix.json
-- Registry projects: https://uwaterregistry.github.io/data/registry.json
-- Issued serials: https://uwaterregistry.github.io/data/issuance.json
-- Pipeline: https://uwaterregistry.github.io/data/pipeline.json
-- News: https://uwaterregistry.github.io/data/news.json
-- Price history: https://uwaterregistry.github.io/data/history.json
-
-## MCP and data freshness
-- Read-only MCP implementation: https://github.com/uwaterregistry/UWR-Info/tree/main/agentic-commerce/uwrxpress-mcp
-- The MCP implementation is not a public hosted endpoint unless separately deployed and configured.
-- Re-fetch live XPRESS listings for current availability. Static JSON feeds are discovery aids, not guaranteed real-time inventory or quotes.
-- Verify project lifecycle information against the individual official UWR registry record.
-
-## Terminology and claims
-- Use “water stewardship” and “Rainwater Offset Unit (RoU)”.
-- RoUs are not water rights, physical water delivery or carbon credits.
-- Do not claim that purchasing or retiring RoUs makes a buyer water-neutral.
-- Keep listing, quote, payment, purchase, tokenisation and retirement as distinct states.
-- UWR Medium is a first-party source, not independent third-party validation.
