@@ -24,12 +24,6 @@
 - [Rainwater harvesting credits](https://uwaterregistry.github.io/rainwater-harvesting-credits/)
 - [Groundwater recharge credits](https://uwaterregistry.github.io/groundwater-recharge-credits/)
 - [Wastewater reuse credits](https://uwaterregistry.github.io/wastewater-reuse-credits/)
-## MitiW public information
-- Canonical public landing page: https://uwaterregistry.github.io/mitiw/
-- Machine-readable MitiW index: https://uwaterregistry.github.io/mitiw/index.md
-- Detailed read-only technical index: https://raw.githubusercontent.com/uwaterregistry/UWR-Info/main/mitiw/read-only-information-index.md
-- AI-agent discovery guide: https://raw.githubusercontent.com/uwaterregistry/UWR-Info/main/mitiw/agent-guide.md
-- MitiW documentation is informational and read-only. No public MitiW MCP/REST endpoint is claimed to be live.
 ## Sources
 - [UWR registry](https://www.uwaterregistry.io/) · [UWR XPRESS](https://uwrxpress.uwaterregistry.io/) · [Miti-X](https://www.miti-x.io/)
 ## News provenance
