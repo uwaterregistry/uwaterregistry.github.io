@@ -1,20 +1,21 @@
 {
-  "schema_version": "1.0",
-  "manifest_type": "uwr-water-credit-retirement-agent",
-  "name": "UWR XPRESS Retirement Discovery Agent",
+  "schema_version": "1.1",
+  "manifest_type": "uwr-water-credit-marketplace-agent",
+  "name": "UWR XPRESS Agent Interface",
   "publisher": {
     "name": "Universal Water Registry",
     "knowledge_hub": "https://uwaterregistry.github.io/",
     "programme_registry": "https://www.uwaterregistry.io/",
     "marketplace": "https://uwrxpress.uwaterregistry.io/"
   },
-  "description": "Read-only discovery and explanation for UWR-issued water credit listings, with a user-directed handoff to UWR XPRESS for any marketplace retirement process.",
+  "description": "Agent discovery and order preparation for UWR Rainwater Offset Units, followed by a user-directed handoff to the official UWR XPRESS checkout. XPRESS remains responsible for payment processing, order fulfilment and retirement confirmation.",
   "language": [
     "en"
   ],
   "entrypoints": {
     "knowledge_hub": "https://uwaterregistry.github.io/",
     "agent_discovery": "https://uwaterregistry.github.io/agent-discovery.md",
+    "interface_design": "https://uwaterregistry.github.io/xpress-agent-interface.md",
     "marketplace": "https://uwrxpress.uwaterregistry.io/",
     "live_project_listings": "https://uwrxpress.uwaterregistry.io/ProjectListing",
     "registry_project_records": "https://www.uwaterregistry.io/RouListing",
@@ -28,65 +29,140 @@
     "litres_per_unit": 1000,
     "qualification": "Use the current applicable UWR standard, methodology, project boundary and evidence. Do not describe an RoU as a water right, physical water delivery or carbon credit."
   },
+  "workflow": {
+    "model": "two_stage_agent_preparation_and_marketplace_checkout",
+    "stages": [
+      {
+        "id": "agent_discovery",
+        "owner": "agent_interface",
+        "status": "published",
+        "description": "Read published listing data and official project/registry references. Recheck live XPRESS listing before presenting availability."
+      },
+      {
+        "id": "order_preparation",
+        "owner": "agent_interface",
+        "status": "design_only",
+        "description": "Prepare a non-binding order summary using the user's stated project and quantity. No reservation, price lock or order creation."
+      },
+      {
+        "id": "checkout_handoff",
+        "owner": "uwr_xpress",
+        "status": "published",
+        "description": "Direct the user to the official XPRESS marketplace to review terms and complete checkout."
+      },
+      {
+        "id": "payment_confirmation",
+        "owner": "uwr_xpress_and_its_payment_provider",
+        "status": "marketplace_managed",
+        "description": "Only XPRESS and its authorised payment provider can confirm payment. The agent must not collect, process or store payment credentials."
+      },
+      {
+        "id": "retirement_confirmation",
+        "owner": "uwr_xpress_and_uwr_registry",
+        "status": "marketplace_managed",
+        "description": "Only rely on XPRESS confirmation and corresponding UWR registry evidence. A paid order alone is not proof of retirement."
+      },
+      {
+        "id": "certificate_retrieval",
+        "owner": "uwr_xpress",
+        "status": "marketplace_managed",
+        "description": "Retrieve or direct the buyer to the marketplace-issued certificate and corresponding registry record when available."
+      }
+    ]
+  },
   "capabilities": [
     {
       "id": "discover_listings",
       "mode": "read_only",
-      "description": "Read published UWR XPRESS discovery data and direct the user to the corresponding live marketplace listing."
+      "status": "published",
+      "description": "Read published UWR XPRESS discovery data and link to the live marketplace listing."
     },
     {
-      "id": "explain_retirement",
+      "id": "explain_project_and_registry",
       "mode": "read_only",
-      "description": "Explain the distinction between listed availability, purchase, registry retirement and the buyer's retirement evidence."
+      "status": "published",
+      "description": "Explain project details and source hierarchy using official UWR project and registry references."
     },
     {
-      "id": "prepare_retirement_brief",
+      "id": "prepare_order_summary",
       "mode": "read_only",
-      "description": "Prepare a non-binding summary of a user's stated purpose, requested quantity and relevant listing details. Do not reserve inventory or represent a quote as guaranteed."
+      "status": "design_only",
+      "description": "Prepare a non-binding project, quantity and indicative-cost summary; do not reserve inventory or guarantee a quote."
     },
     {
-      "id": "marketplace_handoff",
+      "id": "checkout_handoff",
       "mode": "user_initiated_navigation",
-      "description": "Provide the UWR XPRESS marketplace or listing URL so the user can review the current terms and complete any permitted process directly with the marketplace."
+      "status": "published",
+      "description": "Open the official UWR XPRESS marketplace so the customer can complete the process directly."
+    },
+    {
+      "id": "read_payment_status",
+      "mode": "not_available",
+      "status": "not_published",
+      "description": "No public order/payment status API is currently documented."
+    },
+    {
+      "id": "read_retirement_status",
+      "mode": "not_available",
+      "status": "not_published",
+      "description": "No public agent retirement-status API is currently documented; use XPRESS buyer evidence and UWR registry record."
     }
   ],
-  "retirement_workflow": {
-    "agent_role": "discovery_and_explanation_only",
-    "completion_channel": "UWR XPRESS marketplace and its authorised registry workflow",
-    "marketplace_url": "https://uwrxpress.uwaterregistry.io/",
-    "live_listings_url": "https://uwrxpress.uwaterregistry.io/ProjectListing",
-    "requires_user_action": true,
-    "requires_marketplace_confirmation": true,
+  "checkout": {
+    "canonical_url": "https://uwrxpress.uwaterregistry.io/",
+    "listings_url": "https://uwrxpress.uwaterregistry.io/ProjectListing",
+    "observed_homepage_payment_methods": [
+      "PayPal",
+      "Google Pay"
+    ],
+    "payment_method_note": "These methods are advertised on the public XPRESS homepage. Actual available methods, card eligibility, currencies and country support must be confirmed at checkout with XPRESS and its payment provider.",
+    "agent_must_not_collect_payment_data": true,
+    "agent_must_not_claim_payment_success_without_xpress_confirmation": true
+  },
+  "regional_availability": {
+    "status": "not_verified_or_configured",
+    "intended_markets": [
+      "United States",
+      "United Kingdom",
+      "Middle East"
+    ],
+    "policy": "Do not claim regional availability. Enable countries only after XPRESS/payment-provider merchant eligibility, sanctions, tax, identity and local compliance checks. Middle East must be configured country by country. IP geolocation alone is not eligibility verification."
+  },
+  "retirement": {
+    "authority": "UWR XPRESS marketplace and UWR registry",
     "agent_may_mark_as_retired": false,
-    "agent_may_submit_orders": false,
-    "agent_may_accept_or_route_payments": false,
-    "agent_may_reserve_or_lock_inventory": false,
-    "agent_may_write_to_registry": false,
-    "completion_evidence": "Rely on the marketplace-issued buyer certificate and the corresponding UWR registry record. A listing, quote, payment indication or agent-generated summary alone is not proof of retirement."
+    "required_evidence": [
+      "XPRESS-confirmed completed retirement",
+      "marketplace-issued buyer certificate or equivalent",
+      "corresponding UWR registry retirement record"
+    ],
+    "warning": "A listing, quote, prepared order, checkout redirect or payment indication alone is not proof of retirement."
+  },
+  "integration_status": {
+    "discovery": "published",
+    "user_directed_checkout_handoff": "published",
+    "order_creation_api": "not_published",
+    "payment_status_api": "not_published",
+    "retirement_status_api": "not_published",
+    "certificate_api": "not_published",
+    "x402_payment_service": "not_configured"
   },
   "x402": {
     "status": "not_configured",
-    "manifest_url": null,
-    "payment_endpoint": null,
-    "note": "This discovery manifest does not advertise an x402 payment service. Do not infer a live x402 endpoint, payment facilitator, verifier, settlement address or payment capability."
+    "note": "Do not infer a live x402 endpoint, payment facilitator, verifier, settlement method or wallet-payment capability."
   },
   "safety_and_claims": {
     "no_wallet_access": true,
     "no_transaction_signing": true,
     "no_token_transfer_or_swap": true,
-    "no_autonomous_purchase_or_retirement": true,
+    "no_agent_payment_collection": true,
+    "no_agent_registry_writes": true,
     "no_water_neutrality_claims": true,
-    "no_guarantee_of_physical_water_delivery": true,
-    "source_precedence": [
-      "Current UWR standards and programme documents for requirements",
-      "Individual UWR registry project records for issuance and lifecycle status",
-      "Live UWR XPRESS listing for current listed availability and marketplace terms",
-      "This knowledge hub and its data feeds for discovery only"
-    ]
+    "no_guarantee_of_physical_water_delivery": true
   },
   "freshness": {
-    "listings": "Re-fetch the live marketplace or current data feed at the time of enquiry.",
+    "listings": "Re-fetch the live marketplace listing at the time of enquiry.",
     "registry_status": "Verify against the individual UWR registry record.",
-    "cached_data_warning": "Do not present cached feed values as real-time availability or confirmed retirement."
+    "cached_data_warning": "Do not present cached feed values as real-time availability, a guaranteed quote or confirmed retirement."
   }
 }
