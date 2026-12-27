@@ -22,7 +22,7 @@ A two-stage agent interface: agents discover UWR RoU listings and prepare a non-
 7. Only describe a credit as retired after the marketplace evidence and registry record support that status.
 
 ## Payment methods and regional eligibility
-The public XPRESS homepage currently advertises PayPal and Google Pay. Actual card availability, payment methods, currencies and supported countries must be checked in the live checkout. No public country allowlist or verified eligibility for the United States, United Kingdom or Middle East has been published by this interface. Middle East eligibility must be determined country by country by XPRESS and its payment provider. Do not infer eligibility from IP address.
+The agent interface imposes no geographic allowlist: customers globally may be directed to XPRESS checkout. XPRESS creates the checkout session, and the customer completes payment through the gateway enabled by XPRESS. Actual payment methods, currencies and country acceptance are determined by XPRESS and its payment provider at checkout, subject to provider coverage, sanctions screening and applicable legal or compliance requirements. The agent must not block or pre-classify customers by region, or infer payment eligibility from IP address.
 
 ## Capability status
 - Published: read-only discovery and user-directed marketplace handoff.
