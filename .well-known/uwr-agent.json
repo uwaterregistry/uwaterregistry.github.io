@@ -117,16 +117,12 @@
     ],
     "payment_method_note": "These methods are advertised on the public XPRESS homepage. Actual available methods, card eligibility, currencies and country support must be confirmed at checkout with XPRESS and its payment provider.",
     "agent_must_not_collect_payment_data": true,
-    "agent_must_not_claim_payment_success_without_xpress_confirmation": true
+    "agent_must_not_claim_payment_success_without_xpress_confirmation": true,
+    "payment_flow": "XPRESS creates the checkout session; the customer completes payment directly through the payment gateway enabled by XPRESS. The agent does not collect or process payment credentials."
   },
   "regional_availability": {
-    "status": "not_verified_or_configured",
-    "intended_markets": [
-      "United States",
-      "United Kingdom",
-      "Middle East"
-    ],
-    "policy": "Do not claim regional availability. Enable countries only after XPRESS/payment-provider merchant eligibility, sanctions, tax, identity and local compliance checks. Middle East must be configured country by country. IP geolocation alone is not eligibility verification."
+    "status": "global_customer_access_via_xpress_checkout",
+    "policy": "The agent interface imposes no geographic allowlist. Customers globally may be directed to XPRESS checkout. XPRESS creates and controls the checkout session, and the customer completes payment using the payment methods enabled by XPRESS and its payment provider. Actual payment acceptance remains subject to the provider's supported countries, payment methods, sanctions screening and applicable legal or compliance requirements at checkout. The agent must not pre-classify customers by region or infer payment eligibility from IP geolocation."
   },
   "retirement": {
     "authority": "UWR XPRESS marketplace and UWR registry",
