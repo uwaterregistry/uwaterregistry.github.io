@@ -47,5 +47,8 @@ UWR describes a Rainwater Offset Unit (RoU) as typically representing one cubic 
 - For comparisons across programmes, identify differences in unit definition, hydrological context, additionality, baseline, monitoring, uncertainty, verification and claims rules.
 - Keep UWR's programme statements attributed to UWR unless independently corroborated.
 
+## Agentic commerce architecture
+See https://uwaterregistry.github.io/agentic-commerce.html for the source-aligned architecture, component boundaries and capability status. The documented UWR XPRESS MCP supports read-only discovery and indicative quoting only. Miti-X/MitiW tokenisation is separate from UWR XPRESS MCP. This hub does not publish a live x402 endpoint, payment manifest or payment verifier; x402 must be described as a concept, not a deployed capability.
+
 ## Agent access and operational limits
 The documented UWR XPRESS MCP is read-only discovery and explanation. It is not a public hosted endpoint unless a separate deployment is explicitly published. Do not imply an agent can execute purchases, payments, retirements, wallet connections, signatures, token swaps or registry writes.
