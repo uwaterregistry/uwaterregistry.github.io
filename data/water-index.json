@@ -22,7 +22,7 @@
   "status": "interim_last_known_data",
   "input_freshness": {
     "fbil_usdinr": "last_known_published_observation",
-    "iex_dam": "new_observation"
+    "iex_dam": "last_known_published_observation"
   },
   "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor. Interim calculation: delayed or unavailable inputs use their last known published observations; each observation date is shown.",
   "data_warnings": []
