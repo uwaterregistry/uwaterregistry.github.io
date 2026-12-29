@@ -19,11 +19,11 @@
   "fx_source": "https://www.fbil.org.in/wasdm/refrates/fetchfiltered",
   "fx_source_display": "https://www.fbil.org.in/",
   "power_source": "https://www.iexindia.com/market-data/day-ahead-market/market-snapshot?dp=LAST_8_DAYS&interval=DAILY",
-  "status": "current",
+  "status": "interim_last_known_data",
   "input_freshness": {
-    "fbil_usdinr": "new_observation",
-    "iex_dam": "new_observation"
+    "fbil_usdinr": "last_known_published_observation",
+    "iex_dam": "last_known_published_observation"
   },
-  "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor. Both inputs have advanced to newly published observations since the previous update.",
+  "notes": "Formula-derived informational reference value; not an exchange-approved price or guaranteed trading floor. Interim calculation: delayed or unavailable inputs use their last known published observations; each observation date is shown.",
   "data_warnings": []
 }
