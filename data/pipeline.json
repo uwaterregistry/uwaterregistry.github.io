@@ -1,8 +1,18 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "data": {
-  "total": 14,
+  "total": 15,
   "items": [
+   {
+    "uwr_id": 601,
+    "title": "Ground Water Recharge & Water Conservation Works Implemented for Drought Management & Water Security",
+    "url": "https://www.uwaterregistry.io/Registry/Details?id=P482KX8hWkiZNFLodKLAqg%3D%3D",
+    "status": "Approved For Verification",
+    "start_year": 2014,
+    "end_year": 2026,
+    "location": "Village Hiware Bazar Ahilyanagar District Maharashtra",
+    "type": ""
+   },
    {
     "uwr_id": 591,
     "title": "Piplantri Jal Punarbharan Project",
@@ -91,16 +101,6 @@
     "start_year": 2014,
     "end_year": 2040,
     "location": "Tamil Nadu India",
-    "type": ""
-   },
-   {
-    "uwr_id": 550,
-    "title": "2.8 MLD IETP Reuse Wastewater Treatment by Victus Dyeings",
-    "url": "https://www.uwaterregistry.io/Registry/Details?id=F3xgbMaLHjUWy5cZB4fIRQ%3D%3D",
-    "status": "Approved For Verification",
-    "start_year": 2014,
-    "end_year": 2040,
-    "location": "India",
     "type": ""
    }
   ]

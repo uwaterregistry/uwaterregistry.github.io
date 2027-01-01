@@ -1,5 +1,5 @@
 {
-  "publication_date": "2027-01-01",
+  "publication_date": "2027-01-02",
   "value_inr_per_rou": 8.04,
   "value_unrounded": 8.04419385,
   "formula": "0.2*((0.25*1.67*FBIL_USDINR)+(0.75*0.4*(IEX_DAM_weighted_MCP_Rs_per_MWh/1000)))",
