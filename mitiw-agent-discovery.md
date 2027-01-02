@@ -76,3 +76,13 @@ The published discovery layer may describe data and read-only endpoint interface
 4. If a live service URL has been published by its operator, consult the service manifest and use only the documented read-only interface.
 5. For tokenization provenance, retrieve the authoritative UWR-linked Burn & Tokenize record; do not substitute an x402 payment receipt.
 6. Cite source URLs and distinguish first-party claims from independent evidence.
+
+## Intended USDC settlement destination
+
+The proposed agentic-commerce design records the following address as the designated USDC receiving destination supplied for operator review:
+
+`0x03f6A108868d6D075e94D5a4503a6e37c8E03d0B`
+
+This is a documented design requirement only. It is not proof of wallet control, recipient identity, facilitator configuration or live payment capability. Before any live use, the responsible operator must independently verify the recipient address and specify the supported network and USDC contract. Payment completion must be based on authoritative settlement evidence and reconciled against the request/payment reference. The address does not prove ownership of MitiW or RoUs.
+
+No wallet connection, signing, automated transfer or payment execution is implemented by this discovery guide. An x402 service-access payment is not a MitiW purchase, Burn & Tokenize event or RoU retirement. See the [endpoint specification](https://uwaterregistry.github.io/mitiw-x402-endpoint-spec/) for the full destination and reconciliation requirements.
