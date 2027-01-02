@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "document_type": "uwr.mitiw.agent-discovery",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "name": "MitiW machine-readable discovery",
   "publisher": {
     "name": "Universal Water Registry",
@@ -14,7 +14,7 @@
     "caip2": "eip155:137",
     "chain_id": 137,
     "contract": "0xf51a88d3f584c02Fe9D4e8990F8455e26D7a4B3a",
-    "description": "Tokenised representation of eligible UWR RoUs. Consult the Miti-X white paper and UWR records for governing terms; do not infer rights beyond those documents."
+    "description": "Tokenised representation created through the UWR-linked Burn & Tokenize process. Consult the Miti-X white paper and authoritative UWR records for governing terms; do not infer rights beyond those documents."
   },
   "purpose": "Discovery and documentation for AI agents. This document is not a trading interface, quote, offer, or transaction authorisation.",
   "authoritative_sources": {
@@ -30,25 +30,43 @@
   "service_discovery": {
     "implementation_repository": "https://github.com/uwaterregistry/mitiw-x402-service",
     "manifest": "https://github.com/uwaterregistry/mitiw-x402-service/blob/main/x402.json",
+    "endpoint_specification": "https://uwaterregistry.github.io/mitiw-x402-endpoint-spec/",
     "deployment_status": "No public hosted endpoint is asserted by this discovery document. Check the service manifest and operator-published deployment metadata.",
     "documented_routes": [
       {
         "method": "GET",
         "path": "/health",
         "purpose": "Service health metadata",
-        "payment_required": false
+        "payment_required": false,
+        "status": "documented-in-service-manifest"
       },
       {
         "method": "GET",
         "path": "/v1/quote",
         "purpose": "Read-only MitiW/USDt pool quote, as described by the service manifest",
-        "payment_required": false
+        "payment_required": false,
+        "status": "documented-in-service-manifest"
       },
       {
         "method": "POST",
         "path": "/v1/access",
         "purpose": "Optional x402-gated API access; disabled in the current manifest until explicitly configured",
-        "payment_required": true
+        "payment_required": true,
+        "status": "documented-in-service-manifest"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/provenance/{rou_serial}",
+        "purpose": "Proposed read-only lookup of the UWR Burn & Tokenize linkage for a source RoU serial",
+        "payment_required": "operator-configurable",
+        "status": "proposed-not-live"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/tokenization-receipt/{event_id}",
+        "purpose": "Proposed read-only retrieval of an authoritative Burn & Tokenize event receipt",
+        "payment_required": "operator-configurable",
+        "status": "proposed-not-live"
       }
     ],
     "mcp": {
@@ -60,6 +78,7 @@
     "read_public_registry_data": true,
     "read_mitiw_market_observations": true,
     "read_quote_if_service_is_deployed": true,
+    "read_tokenization_provenance_if_service_is_deployed": true,
     "wallet_balance_recognition": false,
     "wallet_connection": false,
     "private_key_access": false,
@@ -72,8 +91,11 @@
   },
   "important_semantics": {
     "rou_definition": "1 RoU represents 1,000 litres (1 cubic metre) of verified water stewardship activity under the applicable UWR framework.",
-    "separation": "UWR registry records, UWR XPRESS marketplace records, and Miti-X token/market information are distinct sources and must not be conflated.",
-    "x402": "Any x402 payment described by the service manifest is for API access only; it is not a MitiW purchase or swap.",
+    "burn_and_tokenize": "MitiW is created through the UWR-linked Burn & Tokenize API. The corresponding source RoU is removed from the unconsumed RoU pool and linked to the resulting tokenization record. This is not RoU retirement.",
+    "double_counting_control": "Do not represent a source RoU as both unconsumed and independently allocatable and as backing for a MitiW tokenization. Preserve the source RoU serial, Burn & Tokenize event identifier and resulting token issuance reference.",
+    "receipt": "A tokenization receipt must originate from the authoritative UWR-linked Burn & Tokenize process. An x402 payment receipt proves API access payment only; it is not proof of tokenization, retirement or ownership.",
+    "separation": "UWR registry records, UWR XPRESS marketplace records, MitiW tokenization records and Miti-X market information are distinct sources and must not be conflated.",
+    "x402": "Any x402 payment described by the service manifest is for API access only; it is not a MitiW purchase, swap or transfer.",
     "freshness": "Always read each dataset's updated/as_of fields and report its observation date. Never substitute stale or missing data without labelling it.",
     "claims": "Do not describe RoUs as water rights or carbon credits, and do not claim that holding MitiW makes a person or organisation water-neutral."
   },
@@ -100,6 +122,7 @@
   "discovery_documents": {
     "llms_txt": "https://uwaterregistry.github.io/llms.txt",
     "agent_guide": "https://uwaterregistry.github.io/mitiw-agent-discovery/",
+    "endpoint_specification": "https://uwaterregistry.github.io/mitiw-x402-endpoint-spec/",
     "service_manifest": "https://raw.githubusercontent.com/uwaterregistry/mitiw-x402-service/main/x402.json"
   }
 }
