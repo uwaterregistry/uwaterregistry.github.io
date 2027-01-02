@@ -1,3 +1,8 @@
+---
+permalink: /mitiw-x402-endpoint-spec/
+title: MitiW x402 service and endpoint specification
+---
+
 # MitiW x402 service and endpoint specification
 
 **Status:** Discovery/specification proposal. This document does not assert that the proposed endpoints are deployed.
