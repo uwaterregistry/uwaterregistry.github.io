@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "document_type": "uwr.mitiw.agent-discovery",
+  "schema_version": "1.0.0",
+  "name": "MitiW machine-readable discovery",
+  "publisher": {
+    "name": "Universal Water Registry",
+    "url": "https://www.uwaterregistry.io/"
+  },
+  "token": {
+    "name": "MitiW",
+    "symbol": "MitiW",
+    "network": "Polygon",
+    "caip2": "eip155:137",
+    "chain_id": 137,
+    "contract": "0xf51a88d3f584c02Fe9D4e8990F8455e26D7a4B3a",
+    "description": "Tokenised representation of eligible UWR RoUs. Consult the Miti-X white paper and UWR records for governing terms; do not infer rights beyond those documents."
+  },
+  "purpose": "Discovery and documentation for AI agents. This document is not a trading interface, quote, offer, or transaction authorisation.",
+  "authoritative_sources": {
+    "mitix_website": "https://www.miti-x.io/",
+    "white_paper": "https://www.miti-x.io/white-paper",
+    "audit": "https://www.miti-x.io/Audit.pdf",
+    "uwr_registry": "https://www.uwaterregistry.io/",
+    "uwr_machine_data": "https://uwaterregistry.github.io/data/registry.json",
+    "mitix_market_data": "https://uwaterregistry.github.io/data/mitix.json",
+    "service_repository": "https://github.com/uwaterregistry/mitiw-x402-service",
+    "service_manifest": "https://raw.githubusercontent.com/uwaterregistry/mitiw-x402-service/main/x402.json"
+  },
+  "service_discovery": {
+    "implementation_repository": "https://github.com/uwaterregistry/mitiw-x402-service",
+    "manifest": "https://github.com/uwaterregistry/mitiw-x402-service/blob/main/x402.json",
+    "deployment_status": "No public hosted endpoint is asserted by this discovery document. Check the service manifest and operator-published deployment metadata.",
+    "documented_routes": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "purpose": "Service health metadata",
+        "payment_required": false
+      },
+      {
+        "method": "GET",
+        "path": "/v1/quote",
+        "purpose": "Read-only MitiW/USDt pool quote, as described by the service manifest",
+        "payment_required": false
+      },
+      {
+        "method": "POST",
+        "path": "/v1/access",
+        "purpose": "Optional x402-gated API access; disabled in the current manifest until explicitly configured",
+        "payment_required": true
+      }
+    ],
+    "mcp": {
+      "status": "No public hosted MCP endpoint is asserted. Refer to the service repository for implementation and deployment instructions; do not invent an endpoint URL."
+    }
+  },
+  "agent_capabilities": {
+    "read_public_discovery": true,
+    "read_public_registry_data": true,
+    "read_mitiw_market_observations": true,
+    "read_quote_if_service_is_deployed": true,
+    "wallet_balance_recognition": false,
+    "wallet_connection": false,
+    "private_key_access": false,
+    "transaction_signing": false,
+    "token_purchase": false,
+    "swap_execution": false,
+    "token_transfer": false,
+    "registry_write": false,
+    "retirement_execution": false
+  },
+  "important_semantics": {
+    "rou_definition": "1 RoU represents 1,000 litres (1 cubic metre) of verified water stewardship activity under the applicable UWR framework.",
+    "separation": "UWR registry records, UWR XPRESS marketplace records, and Miti-X token/market information are distinct sources and must not be conflated.",
+    "x402": "Any x402 payment described by the service manifest is for API access only; it is not a MitiW purchase or swap.",
+    "freshness": "Always read each dataset's updated/as_of fields and report its observation date. Never substitute stale or missing data without labelling it.",
+    "claims": "Do not describe RoUs as water rights or carbon credits, and do not claim that holding MitiW makes a person or organisation water-neutral."
+  },
+  "data_catalogue": [
+    {
+      "id": "mitix-market-snapshot",
+      "url": "https://uwaterregistry.github.io/data/mitix.json",
+      "format": "application/json",
+      "role": "Published Miti-X market/index snapshot"
+    },
+    {
+      "id": "uwr-registry",
+      "url": "https://uwaterregistry.github.io/data/registry.json",
+      "format": "application/json",
+      "role": "UWR registered project catalogue"
+    },
+    {
+      "id": "uwr-xpress-listings",
+      "url": "https://uwaterregistry.github.io/data/xpress.json",
+      "format": "application/json",
+      "role": "UWR XPRESS available listings; not equivalent to token supply"
+    }
+  ],
+  "discovery_documents": {
+    "llms_txt": "https://uwaterregistry.github.io/llms.txt",
+    "agent_guide": "https://uwaterregistry.github.io/mitiw-agent-discovery/",
+    "service_manifest": "https://raw.githubusercontent.com/uwaterregistry/mitiw-x402-service/main/x402.json"
+  }
+}
