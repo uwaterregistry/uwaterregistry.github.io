@@ -99,3 +99,22 @@ Agents must preserve timestamps, identify source provenance and label stale or u
 - **Miti-X:** token documentation and published token/market information.
 
 The service operator should update the service manifest and publish a verified deployment URL only after implementation and deployment have been tested.
+
+## 10. Intended USDC settlement destination (design requirement)
+
+The agentic-commerce design identifies the following address as the **designated USDC receiving destination** supplied for the proposed service:
+
+`0x03f6A108868d6D075e94D5a4503a6e37c8E03d0B`
+
+This is a destination requirement for future operator review, not evidence that the address is controlled by UWR or Miti-X, that it is configured in a payment facilitator, or that any payment route is active. The address must be independently verified by the responsible service operator before it is used in any live payment configuration.
+
+For any future service-access settlement design:
+
+- The payment network/chain and USDC contract must be explicitly identified; the address alone does not determine either.
+- The service's payment terms must identify the intended recipient and the exact asset/network unambiguously.
+- A payment may be marked settled only from authoritative payment-facilitator or chain-confirmation evidence, not from a client assertion.
+- Reconciliation records should retain the request ID, payment reference, asset, network, amount, recipient, settlement status, and confirmation timestamp where available.
+- Failed, expired, mismatched-recipient or unconfirmed payments must not be reported as completed.
+- The receiving address is a settlement destination only. It does not establish ownership of any wallet, MitiW, RoU, or UWR account.
+
+**Scope boundary:** this document records the intended destination and reconciliation requirements only. It does not configure a wallet, publish a live payment endpoint, create a payment request, implement payment execution, or authorise automated USDC transfers. x402 API-access settlement remains separate from any MitiW or RoU lifecycle event.
