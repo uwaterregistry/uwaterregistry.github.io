@@ -5,6 +5,7 @@ This repository is the **discovery and specification layer** for MitiW. It publi
 ## Start here
 
 - Canonical discovery manifest: [/.well-known/mitiw-agent.json](https://uwaterregistry.github.io/.well-known/mitiw-agent.json)
+- x402 and API endpoint specification: [MitiW x402 service interface](https://uwaterregistry.github.io/mitiw-x402-endpoint-spec/)
 - Miti-X website: https://www.miti-x.io/
 - Miti-X white paper: https://www.miti-x.io/white-paper
 - Miti-X audit: https://www.miti-x.io/Audit.pdf
@@ -35,23 +36,34 @@ These datasets have different meanings. XPRESS availability is not MitiW token s
 
 The service repository's `x402.json` is the service manifest. It describes the runtime and documented routes; it is not executable code and does not itself prove a public deployment exists.
 
-The current manifest describes:
+The current service manifest describes:
 - `GET /health`: service health.
 - `GET /v1/quote`: read-only MitiW/USDt pool quote.
 - `POST /v1/access`: optional x402-gated API access, disabled until explicitly configured.
 
+The separate endpoint specification proposes read-only provenance and tokenization-receipt lookup resources. Proposed routes are not live until implemented, deployed and published by the service operator.
+
 No public hosted MCP endpoint is asserted here. Follow the service repository's current implementation and deployment documentation for MCP setup. Do not fabricate a URL.
 
-## Safety and capability boundary
+## MitiW lifecycle and double-counting control
 
-Discovery and quote retrieval are informational. The documented service mode is read-only. Agents must not infer permission to connect a wallet, access private keys, sign transactions, buy or swap MitiW, transfer tokens, write to the UWR registry, or execute retirement.
+MitiW is created through the UWR-linked **Burn & Tokenize API**. On successful tokenization, the corresponding RoU is burned/removed from the unconsumed RoU pool and linked to the resulting MitiW issuance record. This is a tokenization event, **not a RoU retirement**.
 
-An x402 payment, if enabled by the service operator, pays for API access only. It is not a MitiW purchase, swap or transfer.
+The control objective is that the same underlying RoU is not simultaneously represented as an unconsumed, independently allocatable RoU and as backing for a MitiW tokenization. Agents must preserve the linkage between the source RoU serial(s), the Burn & Tokenize event and the resulting token issuance/transaction reference. Do not label the underlying RoU as retired merely because it was burned for tokenization.
+
+A tokenization receipt should be sourced from the UWR-linked Burn & Tokenize process or its authoritative record. An x402 payment receipt proves only payment for API access; it is not evidence of RoU tokenization, retirement or ownership.
+
+## x402 and endpoint boundaries
+
+x402 may gate access to API resources. Its payment challenge and settlement are for the requested API/service access only. They do not, by themselves, authorise or execute a MitiW purchase, DEX swap, token transfer, burn, tokenization or UWR registry mutation.
+
+The published discovery layer may describe data and read-only endpoint interfaces. Do not infer permission for an agent to connect a wallet, access private keys, sign transactions or execute token transactions. Any future transaction functionality requires its own separately specified, user-authorised and operator-controlled workflow; it must not be silently bundled into an x402 API payment.
 
 ## Semantics
 
 - 1 RoU represents 1,000 litres (1 cubic metre) of verified water stewardship activity under the applicable UWR framework.
 - RoUs are not water rights or carbon credits.
+- Burn & Tokenize removes the source RoU from the unconsumed RoU pool and creates the corresponding MitiW representation; it is not retirement.
 - Do not claim that holding MitiW makes a person or organisation water-neutral.
 - Distinguish UWR registry records, XPRESS listings and Miti-X token/market information.
 - Never silently fill missing data or present stale observations as current.
@@ -62,4 +74,5 @@ An x402 payment, if enabled by the service operator, pays for API access only. I
 2. Read the Miti-X white paper and audit materials before describing token mechanics.
 3. Retrieve relevant UWR and Miti-X datasets and preserve their timestamps.
 4. If a live service URL has been published by its operator, consult the service manifest and use only the documented read-only interface.
-5. Cite source URLs and distinguish first-party claims from independent evidence.
+5. For tokenization provenance, retrieve the authoritative UWR-linked Burn & Tokenize record; do not substitute an x402 payment receipt.
+6. Cite source URLs and distinguish first-party claims from independent evidence.
