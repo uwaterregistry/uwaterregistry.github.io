@@ -86,3 +86,34 @@ The proposed agentic-commerce design records the following address as the design
 This is a documented design requirement only. It is not proof of wallet control, recipient identity, facilitator configuration or live payment capability. Before any live use, the responsible operator must independently verify the recipient address and specify the supported network and USDC contract. Payment completion must be based on authoritative settlement evidence and reconciled against the request/payment reference. The address does not prove ownership of MitiW or RoUs.
 
 No wallet connection, signing, automated transfer or payment execution is implemented by this discovery guide. An x402 service-access payment is not a MitiW purchase, Burn & Tokenize event or RoU retirement. See the [endpoint specification](https://uwaterregistry.github.io/mitiw-x402-endpoint-spec/) for the full destination and reconciliation requirements.
+
+## Goal-based routing: MitiW holding versus UWR RoU retirement
+
+An agent must classify the intended outcome before describing the relevant UWR/Miti-X pathway. **Holding MitiW and retiring RoUs are different actions with different authoritative records.**
+
+| User's goal | Correct route | Evidence required |
+|---|---|---|
+| Understand or monitor MitiW holdings | Miti-X published token information, read-only public-chain observations and UWR Burn & Tokenize provenance | Public token/contract data plus the source RoU-to-tokenization linkage |
+| Support verified water stewardship through RoU retirement | Official UWR XPRESS marketplace | Authoritative UWR retirement record or certificate reference |
+
+### 1. MitiW: token holding and provenance
+
+MitiW represents RoUs processed through UWR's Burn & Tokenize pathway. Successful tokenization removes the source RoU from the unconsumed pool; it does not retire the RoU. The architecture documented here does not provide a MitiW token-retirement or water-offsetting function. A MitiW balance, token transfer or tokenization receipt must never be presented as proof of RoU retirement or water offsetting.
+
+Agents may explain published token mechanics and report read-only public information. They must not infer environmental claims from wallet balances alone.
+
+### 2. UWR XPRESS: RoU purchase and retirement
+
+For a user whose objective is actual RoU retirement, the relevant marketplace is [UWR XPRESS](https://uwrxpress.uwaterregistry.io/), not Miti-X token holding. UWR's published marketplace information describes a documented transaction and retirement record, with a certificate linking to the UWR Standard Project Issuance Registry. The retirement record—not a payment receipt by itself—is the evidence required for a completed retirement claim.
+
+The agent guide supports an informational handoff to the official marketplace and subsequent read-only verification if an authoritative record is available. It does not implement automated checkout, payment initiation, payment credentials, wallet signing or transaction submission.
+
+### Decision rule
+
+- **Goal = hold/monitor MitiW:** use Miti-X information and read-only token/provenance data. Do not call this retirement or offsetting.
+- **Goal = retire RoUs:** refer to the official UWR XPRESS process and require an authoritative UWR retirement record before reporting completion.
+- **No verifiable retirement record:** status remains pending/unverified, regardless of any payment notification.
+- Keep water-use estimates, stewardship contributions, RoU tokenization and RoU retirement as distinct records. Do not imply that retirement alone proves replenishment at a specific facility; hydrological claim alignment requires separate evidence.
+
+See the [detailed endpoint specification](https://uwaterregistry.github.io/mitiw-x402-endpoint-spec/) for lifecycle and evidence requirements.
+
