@@ -34,3 +34,10 @@
 - Lifecycle: registered and awaiting audit, then credits issued (serial IDs at first issuance in GitHub Project-ID-UWR repos), then live credits (registry RouListing, after internal transfers).
 - Say water stewardship. Do not describe credits as offsets or as making a buyer water neutral.
 - Quote figures with the date. Cite the project page. Say so if a figure cannot be confirmed.
+## MitiW AI agent discovery
+- Canonical discovery manifest: https://uwaterregistry.github.io/.well-known/mitiw-agent.json
+- MitiW agent integration guide: https://uwaterregistry.github.io/mitiw-agent-discovery/
+- Service implementation and runtime: https://github.com/uwaterregistry/mitiw-x402-service
+- Service manifest: https://raw.githubusercontent.com/uwaterregistry/mitiw-x402-service/main/x402.json
+- GitHub Pages publishes discovery and specifications only. The service repository owns implementation and deployment. Do not infer a public MCP endpoint from documentation.
+- x402, if enabled, is for API access only; it does not purchase or swap MitiW. The service manifest currently marks x402 as disabled.
